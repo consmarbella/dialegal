@@ -2979,6 +2979,7 @@ const distPath = path.join(process.cwd(), "dist");
 // Serve static build + SSR home (production on Vercel and local preview)
 app.use(express.static(distPath, { index: false }));
 app.get("/", serveHomePage);
+app.get(["/abogados", "/abogados/", "/personas", "/personas/"], (_req, res) => res.sendFile(path.join(distPath, "index.html")));
 
 // SPA catch-all para rutas internas de la app (/datos y futuras vistas).
 const SPA_INTERNAS = new Set(["/datos", "/redaccion"]);
