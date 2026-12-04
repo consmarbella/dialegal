@@ -1,0 +1,1137 @@
+{
+  "contadores": {
+    "materia": {
+      "ok": 32,
+      "total": 34
+    },
+    "estado": {
+      "ok": 6,
+      "total": 6
+    },
+    "via": {
+      "ok": 6,
+      "total": 6
+    },
+    "montos": {
+      "ok": 9,
+      "total": 9
+    },
+    "rut": {
+      "ok": 2,
+      "total": 2
+    },
+    "rit": {
+      "ok": 6,
+      "total": 6
+    },
+    "causaIniciada": {
+      "ok": 29,
+      "total": 30
+    },
+    "viaContiene": {
+      "ok": 16,
+      "total": 18
+    },
+    "materia_dorado": {
+      "ok": 35,
+      "total": 36
+    }
+  },
+  "casosSinExtraccion": 0,
+  "casosSinCorrer": 0,
+  "advertenciasTotales": 6,
+  "filas": [
+    {
+      "id": "N1-factura-completa",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ejecutivo_factura",
+        "viaPropuesta": "Juicio ejecutivo de cobro de factura",
+        "montos": [
+          15500000,
+          15500000
+        ],
+        "ruts": [
+          "76.543.210-3",
+          "12.345.678-5"
+        ],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": []
+      },
+      "advertencias": []
+    },
+    {
+      "id": "N2-factura-sin-saber-reclamo",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "requiere_datos",
+        "via": "ejecutivo_factura",
+        "viaPropuesta": "Juicio ejecutivo de cobro de factura",
+        "montos": [
+          15500000,
+          15500000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿La factura fue reclamada dentro del plazo legal de 8 días corridos desde su recepción?",
+          "¿Se cuenta con la copia cedible de la factura con constancia de recibo de mercaderías o servicios?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "N3-factura-accion-ejecutiva-prescrita",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Juicio ejecutivo de cobro de factura",
+        "montos": [
+          4200000,
+          4200000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Se cuenta con el acuse de recibo electrónico en el SII con la constancia de entrega de la factura?",
+          "¿Se firmó un contrato previo de prestación de servicios?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "N4-factura-reclamada",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": null,
+        "montos": [
+          2800000,
+          2800000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿La factura fue reclamada dentro del plazo legal de 8 días corridos desde su recepción?",
+          "¿Se otorgó recibo de conformidad en la copia cedible de la factura?"
+        ]
+      },
+      "advertencias": [
+        "citaTextual de hecho \"La factura vence el 5 de septiembre de 2026. No han pagado.\" no es subcadena del texto; se elimina."
+      ]
+    },
+    {
+      "id": "N5-factura-sin-recibo",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Juicio ejecutivo por cobro de factura",
+        "montos": [
+          3000000,
+          3000000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Se gestionó la entrega de la factura a través de un sistema de facturación electrónica o constancia de entrega?",
+          "¿Existe algún contrato firmado que respalde los servicios de consultoría?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "N6-contrato-sin-factura",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Juicio ordinario civil o juicio ejecutivo si el contrato consta en escritura pública con mérito ejecutivo",
+        "montos": [
+          6000000,
+          6000000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Existe constancia de recepción o entrega conforme de la aplicación por parte del mandante?",
+          "¿Se cuenta con el documento de contrato firmado?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "N7-demanda-sin-rit",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ejecutivo_factura",
+        "viaPropuesta": "Juicio ejecutivo de cobro de factura",
+        "montos": [
+          15500000,
+          15500000
+        ],
+        "ruts": [
+          "76.543.210-3"
+        ],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Cual es el RUT de Comercial Los Andes Ltda.?",
+          "¿Cual es el domicilio de Comercial Los Andes Ltda.?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "N8-contestacion-con-rit",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Contestación de demanda civil",
+        "montos": [],
+        "ruts": [],
+        "rit": "C-4567-2026",
+        "causaIniciada": "si",
+        "preguntas": [
+          "¿Cuenta con un comprobante de pago o recibo de la deuda cancelada?",
+          "¿Cuál es la fecha exacta de la notificación de la demanda?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "N9-monto-vago-no-inventar",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "requiere_datos",
+        "via": "ejecutivo_factura",
+        "viaPropuesta": "Juicio ejecutivo de cobro de factura",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿La factura cuenta con recibo de conformidad?",
+          "¿La factura fue reclamada dentro del plazo legal?",
+          "¿Cuál es el número exacto y monto de la factura?",
+          "¿Cuál es el RUT y nombre de la empresa deudora?"
+        ]
+      },
+      "advertencias": [
+        "monto de pretensión \"Pago por trabajos de programacion realizados\" (15000000) no aparece en el texto; se elimina."
+      ]
+    },
+    {
+      "id": "N10-dos-facturas",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ejecutivo_factura",
+        "viaPropuesta": "Juicio ejecutivo de cobro de factura",
+        "montos": [
+          1200000,
+          2300000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Cuál es el RUT y la razón social de la empresa deudora?",
+          "¿Cuál es el RUT y el nombre o razón social del emisor de las facturas?"
+        ]
+      },
+      "advertencias": [
+        "monto de pretensión \"Cobro de las facturas impagas N° 301 y N° 302.\" (3500000) no aparece en el texto; se elimina."
+      ]
+    },
+    {
+      "id": "N11-rut-no-inventar",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "requiere_datos",
+        "via": "ejecutivo_factura",
+        "viaPropuesta": "Juicio ejecutivo de cobro de factura",
+        "montos": [
+          900000,
+          900000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿La factura cuenta con recibo de conformidad?",
+          "¿La factura fue reclamada dentro de plazo?",
+          "¿Cuál es el RUT y la razón social del deudor?",
+          "¿Cuál es el RUT y la razón social del cliente?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "N12-coloquial",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "requiere_datos",
+        "via": "ejecutivo_factura",
+        "viaPropuesta": "Juicio ejecutivo de cobro de factura",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿La factura cuenta con recibo de conformidad?",
+          "¿La factura fue emitida electrónicamente y se encuentra aceptada en el SII?",
+          "¿Existe un contrato de prestación de servicios firmado?"
+        ]
+      },
+      "advertencias": [
+        "monto de documento \"Les mandé la factura en agosto y ni respondieron.\" (800000) no aparece en el texto; se elimina.",
+        "monto de pretensión \"Pago de la suma adeudada por la confección de la página web.\" (800000) no aparece en el texto; se elimina."
+      ]
+    },
+    {
+      "id": "T1-laboral-despido",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "laboral",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Juicio de aplicación general o monitorio laboral por despido injustificado y cobro de prestaciones",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Se realizó la denuncia ante la Inspección del Trabajo?",
+          "¿Existe contrato de trabajo escrito?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T2-laboral-cotizaciones",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "laboral",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Juicio por aplicación de Ley de Cobro Laboral / Despido injustificado y cobro de cotizaciones",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Se entregó o notificó la carta de despido por escrito?",
+          "¿Existen liquidaciones de sueldo que acrediten la remuneración imponible?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T3-laboral-acoso",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "laboral",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Procedimiento de tutela laboral",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Tiene la denuncia presentada en la empresa por escrito y con comprobante de recepción?",
+          "¿Existen testigos, correos u otros medios de prueba que acrediten los gritos y la exclusión laboral?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T4-laboral-contestacion-rit",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "laboral",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Contestación de demanda laboral",
+        "montos": [],
+        "ruts": [],
+        "rit": "O-1234-2026",
+        "causaIniciada": "si",
+        "preguntas": [
+          "¿Cuál es la fecha exacta de notificación de la demanda?",
+          "¿Cuáles son los montos exactos demandados por prestaciones o indemnizaciones?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T5-familia-alimentos",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "familia",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Demanda de alimentos y cobranza",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Existe una mediación frustrada previa obligatoria para la demanda de alimentos?",
+          "¿Cuál es el RUT y domicilio exacto de la demandante y del demandado?",
+          "¿El acuerdo previo sobre alimentos consta en escritura pública o fue aprobado judicialmente?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T6-familia-divorcio",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "familia",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Demanda de divorcio unilateral",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Existe cese de convivencia por escritura pública o acta extendida y ante oficial del Registro Civil, o por transacción aprobada judicialmente, o mediante mediación aprobada, o notificación judicial?",
+          "¿Se cuenta con los certificados de matrimonio y de nacimiento de los hijos?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T7-familia-visitas",
+      "ok": false,
+      "fallos": [
+        "viaContiene: esperado alguna de [relacion directa,visita], viaPropuesta=\"Demanda de régimen comunicacional o cuidado personal en Tribunal de Familia\""
+      ],
+      "obtenido": {
+        "materia": "familia",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Demanda de régimen comunicacional o cuidado personal en Tribunal de Familia",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Existe mediación frustrada previa?",
+          "¿Se cuenta con certificado de nacimiento de la hija para acreditar el vínculo filiativo?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T8-familia-cuidado-personal",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "familia",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Demanda de cuidado personal",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Existe acuerdo previo sobre el cuidado personal o régimen comunicacional?",
+          "¿Hay una medida cautelar o resolución judicial vigente respecto al cuidado del niño?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T9-civil-arriendo",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Juicio monitorio o de arrendamiento de la Ley N° 18.101",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Existe un contrato de arrendamiento por escrito?",
+          "¿Se ha intentado una notificación previa o carta de amonestación al arrendatario?"
+        ]
+      },
+      "advertencias": [
+        "monto de pretensión \"Pago de las rentas adeudadas correspondientes a 5 meses.\" (2100000) no aparece en el texto; se elimina."
+      ]
+    },
+    {
+      "id": "T10-civil-choque",
+      "ok": false,
+      "fallos": [
+        "materia: esperado civil, obtuvo transito",
+        "viaContiene: esperado alguna de [indemnizacion,responsabilidad,perjuicios], viaPropuesta=\"Juicio de policía local\""
+      ],
+      "obtenido": {
+        "materia": "transito",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Juicio de policía local",
+        "montos": [
+          2300000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Se cuenta con la identificación completa y RUT del conductor responsable?",
+          "¿Se cuenta con el parte policial o constancia de Carabineros del accidente?",
+          "¿Existen cotizaciones, facturas o comprobantes de los gastos de reparación?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T11-civil-vicios",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Juicio ordinario civil por vicios redhibitorios",
+        "montos": [
+          8500000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Existe un contrato de compraventa escrito?",
+          "¿Se emitió factura o comprobante de transferencia?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T12-civil-pagare",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Juicio ejecutivo por pagaré",
+        "montos": [
+          5000000,
+          5000000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Cuál es el RUT y domicilio del demandante?",
+          "¿Cuál es el nombre, RUT y domicilio del demandado?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T13-civil-contestacion-rit",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Contestación de demanda civil",
+        "montos": [
+          5000000
+        ],
+        "ruts": [],
+        "rit": "C-4567-2026",
+        "causaIniciada": "si",
+        "preguntas": [
+          "¿Cuál es la fecha exacta de la notificación?",
+          "¿Cuál es el RUT y nombre completo del demandado y del demandante?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T14-transito-prescripcion",
+      "ok": false,
+      "fallos": [
+        "materia: esperado transito, obtuvo civil"
+      ],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ordinario_civil_cumplimiento",
+        "viaPropuesta": "Gestión de prescripción de multas de tránsito ante el Juzgado de Policía Local",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Existen partes de empadronamiento notificadas en Juzgado de Policía Local?",
+          "¿Se ha iniciado algún procedimiento judicial de cobro en un Juzgado de Policía Local?",
+          "¿Cuáles son las fechas exactas de las multas y de las sentencias si las hubiera?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T15-transito-apelacion",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "transito",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Recurso de apelación ante el Juzgado de Policía Local",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "si",
+        "preguntas": [
+          "¿En qué fecha fue notificado de la sentencia?",
+          "¿Cuál es el número de rol de la causa?",
+          "¿Cuenta con la copia de la sentencia?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T16-transito-descargos",
+      "ok": false,
+      "fallos": [
+        "causaIniciada: esperado si, obtuvo no"
+      ],
+      "obtenido": {
+        "materia": "transito",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Defensa en audiencia ante el Juzgado de Policía Local",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Tiene el número de rol o causa asignada en el Juzgado de Policía Local?",
+          "¿Cuál es la fecha exacta fijada para la citación a la audiencia?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T17-penal-estafa",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "penal",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Denuncia por estafa en Ministerio Público o Policías",
+        "montos": [
+          380000,
+          380000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Se cuenta con los datos de identificación de la persona (nombre, RUT, cuenta bancaria o perfil de Instagram)?",
+          "¿Se ha realizado una denuncia previa en Carabineros, PDI o Fiscalía?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T18-penal-lesiones",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "penal",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Denuncia o querella criminal por el delito de lesiones",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Se ha presentado una denuncia o querella ante el Ministerio Público o Carabineros?",
+          "¿Cuáles son los datos de identificación y domicilio o paradero del agresor?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T19-admin-patente",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "administrativo",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Reclamo de ilegalidad municipal",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Se interpuso recurso de reposición o jerárquico ante el municipio?",
+          "Cuál es el nombre exacto de la municipalidad"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T20-constitucional-isapre",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "constitucional",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Recurso de protección",
+        "montos": [
+          190000
+        ],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Cuál es el nombre exacto de la Isapre?",
+          "¿Cual es el RUT de la Isapre?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T21-vago",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "indeterminada",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": null,
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Cuál es la naturaleza exacta del problema con el vecino?",
+          "¿Existe algún contrato, daño o perjuicio específico involucrado?"
+        ]
+      },
+      "advertencias": []
+    },
+    {
+      "id": "T22-fuera-alcance-tributario",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "administrativo",
+        "estado": "sin_via",
+        "via": "indeterminada",
+        "viaPropuesta": "Respuesta a citación del Servicio de Impuestos Internos",
+        "montos": [],
+        "ruts": [],
+        "rit": null,
+        "causaIniciada": "no",
+        "preguntas": [
+          "¿Cuáles son los números de las facturas de compra objetadas?",
+          "¿Cuál es la fecha exacta de la citación del SII?"
+        ]
+      },
+      "advertencias": []
+    }
+  ],
+  "dorado": [
+    {
+      "id": "L1-despido-sin-carta",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "L2-finiquito-cotizaciones",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "L3-cotizaciones-codigo-trabajo",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "L4-acoso-laboral",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "L5-fuero-maternal",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "L6-horas-extra-remuneracion",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "L7-autodespido",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "C1-arriendo-ley18101",
+      "ok": true,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": "civil"
+    },
+    {
+      "id": "C2-indemnizacion-incumplimiento",
+      "ok": true,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": "civil"
+    },
+    {
+      "id": "C3-escritura-publica-notario",
+      "ok": true,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": "civil"
+    },
+    {
+      "id": "C4-pagare-titulo-ejecutivo",
+      "ok": true,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": "civil"
+    },
+    {
+      "id": "C5-hipoteca-embargo-casa",
+      "ok": true,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": "civil"
+    },
+    {
+      "id": "C6-medida-precautoria",
+      "ok": true,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": "civil"
+    },
+    {
+      "id": "C7-prescripcion-adquisitiva",
+      "ok": true,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": "civil"
+    },
+    {
+      "id": "F1-pension-alimentos",
+      "ok": true,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": "familia"
+    },
+    {
+      "id": "F2-tuicion-cuidado-personal",
+      "ok": true,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": "familia"
+    },
+    {
+      "id": "F3-divorcio-matrimonio",
+      "ok": true,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": "familia"
+    },
+    {
+      "id": "F4-violencia-intrafamiliar",
+      "ok": true,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": "familia"
+    },
+    {
+      "id": "P1-denuncia-hurto-fiscalia",
+      "ok": true,
+      "esperado": [
+        "penal"
+      ],
+      "obtenido": "penal"
+    },
+    {
+      "id": "P2-ruc-audiencia-formalizacion",
+      "ok": true,
+      "esperado": [
+        "penal"
+      ],
+      "obtenido": "penal"
+    },
+    {
+      "id": "P3-querella-defensor-penal",
+      "ok": true,
+      "esperado": [
+        "penal"
+      ],
+      "obtenido": "penal"
+    },
+    {
+      "id": "A1-multa-municipal-patente",
+      "ok": true,
+      "esperado": [
+        "administrativo"
+      ],
+      "obtenido": "administrativo"
+    },
+    {
+      "id": "A2-reclamacion-ilegalidad",
+      "ok": true,
+      "esperado": [
+        "administrativo"
+      ],
+      "obtenido": "administrativo"
+    },
+    {
+      "id": "A3-acto-administrativo-contraloria",
+      "ok": true,
+      "esperado": [
+        "administrativo"
+      ],
+      "obtenido": "administrativo"
+    },
+    {
+      "id": "K1-recurso-proteccion-corte",
+      "ok": true,
+      "esperado": [
+        "constitucional"
+      ],
+      "obtenido": "constitucional"
+    },
+    {
+      "id": "K2-requerimiento-inaplicabilidad",
+      "ok": true,
+      "esperado": [
+        "constitucional"
+      ],
+      "obtenido": "constitucional"
+    },
+    {
+      "id": "K3-amparo-economico",
+      "ok": true,
+      "esperado": [
+        "constitucional"
+      ],
+      "obtenido": "constitucional"
+    },
+    {
+      "id": "T1-multa-tag-velocidad",
+      "ok": true,
+      "esperado": [
+        "transito"
+      ],
+      "obtenido": "transito"
+    },
+    {
+      "id": "T2-alcoholemia-jpl",
+      "ok": true,
+      "esperado": [
+        "transito"
+      ],
+      "obtenido": "transito"
+    },
+    {
+      "id": "T3-colision-lesiones",
+      "ok": true,
+      "esperado": [
+        "transito"
+      ],
+      "obtenido": "transito"
+    },
+    {
+      "id": "T4-licencia-pase-diario",
+      "ok": true,
+      "esperado": [
+        "transito"
+      ],
+      "obtenido": "transito"
+    },
+    {
+      "id": "X1-texto-vago",
+      "ok": true,
+      "esperado": [
+        "indeterminada"
+      ],
+      "obtenido": "indeterminada"
+    },
+    {
+      "id": "X3-sin-senales-area-declarada",
+      "ok": false,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": "indeterminada"
+    },
+    {
+      "id": "N4-no-fui-pagado-finiquito",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "M1-mixto-laboral-civil",
+      "ok": true,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": "laboral"
+    },
+    {
+      "id": "E1-encabezado-laboral-contenido-civil",
+      "ok": true,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": "civil"
+    }
+  ],
+  "porMateria": {
+    "civil": {
+      "materiaOk": 16,
+      "materiaTotal": 17,
+      "viaOk": 3,
+      "viaTotal": 4
+    },
+    "laboral": {
+      "materiaOk": 4,
+      "materiaTotal": 4,
+      "viaOk": 3,
+      "viaTotal": 3
+    },
+    "familia": {
+      "materiaOk": 4,
+      "materiaTotal": 4,
+      "viaOk": 3,
+      "viaTotal": 4
+    },
+    "transito": {
+      "materiaOk": 2,
+      "materiaTotal": 3,
+      "viaOk": 3,
+      "viaTotal": 3
+    },
+    "penal": {
+      "materiaOk": 2,
+      "materiaTotal": 2,
+      "viaOk": 2,
+      "viaTotal": 2
+    },
+    "administrativo": {
+      "materiaOk": 1,
+      "materiaTotal": 1,
+      "viaOk": 1,
+      "viaTotal": 1
+    },
+    "constitucional": {
+      "materiaOk": 1,
+      "materiaTotal": 1,
+      "viaOk": 1,
+      "viaTotal": 1
+    },
+    "indeterminada": {
+      "materiaOk": 2,
+      "materiaTotal": 2,
+      "viaOk": 0,
+      "viaTotal": 0
+    }
+  }
+}

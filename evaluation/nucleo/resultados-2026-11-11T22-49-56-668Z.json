@@ -1,0 +1,410 @@
+{
+  "contadores": {
+    "materia_dorado": {
+      "ok": 0,
+      "total": 36
+    }
+  },
+  "casosSinExtraccion": 12,
+  "advertenciasTotales": 0,
+  "filas": [
+    {
+      "id": "N1-factura-completa",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N2-factura-sin-saber-reclamo",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N3-factura-accion-ejecutiva-prescrita",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N4-factura-reclamada",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N5-factura-sin-recibo",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N6-contrato-sin-factura",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N7-demanda-sin-rit",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N8-contestacion-con-rit",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N9-monto-vago-no-inventar",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N10-dos-facturas",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N11-rut-no-inventar",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    },
+    {
+      "id": "N12-coloquial",
+      "ok": false,
+      "fallos": [
+        "extraerCaso devolvió null (esquema inválido, cuota o timeout)"
+      ],
+      "obtenido": null,
+      "advertencias": []
+    }
+  ],
+  "dorado": [
+    {
+      "id": "L1-despido-sin-carta",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "L2-finiquito-cotizaciones",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "L3-cotizaciones-codigo-trabajo",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "L4-acoso-laboral",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "L5-fuero-maternal",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "L6-horas-extra-remuneracion",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "L7-autodespido",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "C1-arriendo-ley18101",
+      "ok": false,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "C2-indemnizacion-incumplimiento",
+      "ok": false,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "C3-escritura-publica-notario",
+      "ok": false,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "C4-pagare-titulo-ejecutivo",
+      "ok": false,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "C5-hipoteca-embargo-casa",
+      "ok": false,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "C6-medida-precautoria",
+      "ok": false,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "C7-prescripcion-adquisitiva",
+      "ok": false,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "F1-pension-alimentos",
+      "ok": false,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "F2-tuicion-cuidado-personal",
+      "ok": false,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "F3-divorcio-matrimonio",
+      "ok": false,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "F4-violencia-intrafamiliar",
+      "ok": false,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "P1-denuncia-hurto-fiscalia",
+      "ok": false,
+      "esperado": [
+        "penal"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "P2-ruc-audiencia-formalizacion",
+      "ok": false,
+      "esperado": [
+        "penal"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "P3-querella-defensor-penal",
+      "ok": false,
+      "esperado": [
+        "penal"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "A1-multa-municipal-patente",
+      "ok": false,
+      "esperado": [
+        "administrativo"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "A2-reclamacion-ilegalidad",
+      "ok": false,
+      "esperado": [
+        "administrativo"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "A3-acto-administrativo-contraloria",
+      "ok": false,
+      "esperado": [
+        "administrativo"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "K1-recurso-proteccion-corte",
+      "ok": false,
+      "esperado": [
+        "constitucional"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "K2-requerimiento-inaplicabilidad",
+      "ok": false,
+      "esperado": [
+        "constitucional"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "K3-amparo-economico",
+      "ok": false,
+      "esperado": [
+        "constitucional"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "T1-multa-tag-velocidad",
+      "ok": false,
+      "esperado": [
+        "transito"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "T2-alcoholemia-jpl",
+      "ok": false,
+      "esperado": [
+        "transito"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "T3-colision-lesiones",
+      "ok": false,
+      "esperado": [
+        "transito"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "T4-licencia-pase-diario",
+      "ok": false,
+      "esperado": [
+        "transito"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "X1-texto-vago",
+      "ok": false,
+      "esperado": [
+        "indeterminada"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "X3-sin-senales-area-declarada",
+      "ok": false,
+      "esperado": [
+        "familia"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "N4-no-fui-pagado-finiquito",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "M1-mixto-laboral-civil",
+      "ok": false,
+      "esperado": [
+        "laboral"
+      ],
+      "obtenido": null
+    },
+    {
+      "id": "E1-encabezado-laboral-contenido-civil",
+      "ok": false,
+      "esperado": [
+        "civil"
+      ],
+      "obtenido": null
+    }
+  ]
+}

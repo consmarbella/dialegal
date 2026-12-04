@@ -1,0 +1,58 @@
+{
+  "contadores": {
+    "materia": {
+      "ok": 1,
+      "total": 1
+    },
+    "estado": {
+      "ok": 1,
+      "total": 1
+    },
+    "via": {
+      "ok": 1,
+      "total": 1
+    },
+    "montos": {
+      "ok": 1,
+      "total": 1
+    },
+    "rut": {
+      "ok": 1,
+      "total": 1
+    },
+    "rit": {
+      "ok": 1,
+      "total": 1
+    },
+    "causaIniciada": {
+      "ok": 1,
+      "total": 1
+    }
+  },
+  "casosSinExtraccion": 0,
+  "advertenciasTotales": 0,
+  "filas": [
+    {
+      "id": "N1-factura-completa",
+      "ok": true,
+      "fallos": [],
+      "obtenido": {
+        "materia": "civil",
+        "estado": "decidida",
+        "via": "ejecutivo_factura",
+        "montos": [
+          15500000,
+          15500000
+        ],
+        "ruts": [
+          "76.543.210-3",
+          "12.345.678-5"
+        ],
+        "rit": null,
+        "causaIniciada": "no"
+      },
+      "advertencias": []
+    }
+  ],
+  "dorado": []
+}

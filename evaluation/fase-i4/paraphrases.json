@@ -1,0 +1,182 @@
+[
+  {
+    "id": "REAL-construccion",
+    "esperado": "civil",
+    "estilo": "coloquial",
+    "texto": "Mire, resulta que el 15 de marzo de 2025 firmé un contrato a suma alzada con esta empresa para que me construyeran un galpón industrial y las oficinas ahí en la comuna de Lampa. Acordamos que me entregaban todo listo en 180 días corridos y que si se atrasaban, cobrábamos una castigo de 50 UF por cada día de demora. El problema es que el 30 de septiembre de 2025 dejaron tirados los trabajos y solo habían hecho un 62% de la obra. Después pedimos unos peritajes técnicos y salieron fallas re graves en los radieres y la techumbre porque no supervisaron bien a los subcontratistas. Esto es un incumplimiento grave a los artículos 1545 y 1556 del Código Civil. Ahora estoy pidiendo $85.000.000 por los arreglos de las estructuras, $42.000.000 por los arriendos que perdí de ganar y las 1.500 UF que se juntaron por la sanción del contrato."
+  },
+  {
+    "id": "REAL-construccion",
+    "esperado": "civil",
+    "estilo": "formal-distinto",
+    "texto": "Con fecha 15 de marzo de 2025, las partes suscribieron un acuerdo de ejecución de obra a suma alzada para la edificación de dependencias corporativas y una nave industrial situadas en Lampa. Se pactó un término de 180 días continuos para el término de los trabajos, fijándose una penalidad contractual de 50 UF diarias en caso de demora. No obstante, la constructora abandonó la faena el 30 de septiembre de 2025, habiendo alcanzado únicamente un avance físico del 62%. Informes periciales ulteriores determinaron serios defectos estructurales en la techumbre y los radieres, imputables a una deficiente fiscalización sobre la subcontratación. Dicha inobservancia de las obligaciones pactadas transgrede los artículos 1545 y 1556 del Código Civil. Se demanda la indemnización de $85.000.000 por concepto de daño emergente relativo a la reparación estructural, $42.000.000 por lucro cesante producto de rentas no devengadas, y la suma acumulada de 1.500 UF por multa del contrato."
+  },
+  {
+    "id": "REAL-construccion",
+    "esperado": "civil",
+    "estilo": "ruido",
+    "texto": "Le cuento que el 30 de septiembre de 2025 la empresa me dejo tirada la obra dejando solo un 62% de avance. Nosotros habiamos firmado el contrato el 15 de marso de 2025 a suma alzada para hacer una nave industrial y dependencias corporativas en Lampa. No sé si importa pero mi compadre me dijo que les chantara la demanda al tiro. El plazo original era de 180 dias corridos y tenian una multa de 50 UF por dia de atraso. Despues los peritajes sacaron que habian fallas estructurales gravicimas en radieres y la techumbre por no vigilar a los subcontratistas, violando los articulos 1545 y 1556 del Código Civil. Asi que reclamo $85.000.000 por daño emergente por las reparaciones, $42.000.000 de lucro cesante por los arriendos no cobrados y las 1.500 UF juntaas de la multa."
+  },
+  {
+    "id": "A001-subordinacion",
+    "esperado": "laboral",
+    "estilo": "coloquial",
+    "texto": "Resulta que entré a trabajar para una firma de computación supuestamente como consultor externo. Todos los meses les emitía un documento por honorarios. Pero la verdad es que voy de lunes a viernes de 9 a 6 a la oficina de ellos, ocupo el notebook que me pasaron, tengo un superior directo que me dice exactamente qué programar y hasta me hacen evaluaciones de desempeño cada tres meses al igual que a todo el resto del personal. El tema es que recién me avisaron que el proyecto no sigue y quieren que devuelva la computadora mañana mismo. ¿Tengo alguna posibilidad de reclamar algo?"
+  },
+  {
+    "id": "A001-subordinacion",
+    "esperado": "laboral",
+    "estilo": "formal-distinto",
+    "texto": "Le comunico que fui contratado por una compañía informática con la finalidad de prestar servicios de consultoría de manera autónoma, emitiendo mensualmente la respectiva boleta de honorarios. Sin embargo, en los hechos cumplo una jornada laboral presencial de 09:00 a 18:00 horas en sus dependencias, utilizo el equipamiento informático provisto por la entidad, mantengo dependencia directa con una jefatura que imparte instrucciones de desarrollo y soy sometido a evaluaciones trimestrales de modo análogo al personal de plantilla. En la actualidad, se me ha notificado la no continuidad del proyecto, exigiéndoseme la restitución del equipo informático para el día de mañana. Ante este escenario, solicito determinar la existencia de acciones o derechos invocables."
+  },
+  {
+    "id": "A001-subordinacion",
+    "esperado": "laboral",
+    "estilo": "ruido",
+    "texto": "Mire no se si importa pero ando super preocupado porq resulta q en la oficina me dijeron hoy q no renuevan el proyecto y me piden q entregue el pc mañana. Yo habia entrao a trabajar a una empresa de software para hacer consultoria independiente y les hacia una boleta de honorarios cada mes. Pero al final hacia todo como un empleado mas, llegaba de 9 a 6 a la oficina todos los dias, usaba el computador de ellos, me mandaba un jefe q me daba las tareas de q desarrollar y me evaluaban cada tres meses igual q al resto. Quería saber si tengo algun derecho en esta situacion."
+  },
+  {
+    "id": "A005-clausula-penal",
+    "esperado": "civil",
+    "estilo": "coloquial",
+    "texto": "Oiga, mire, resulta que cerré un trato con una constructora para hacer un galpón industrial por doscientos millones de pesos. En el papel pusimos un castigo de mil quinientas UF por cada día de demora en la entrega. Al final se atrasaron tres meses y ahora los compadres me están exigiendo ciento treinta y cinco millones de pesos solo por las puras multas, más lo que queda por pagar del trato. ¿Esa multa no será mucho comparada con el total de la obra? ¿Hay alguna forma de pedir que la bajen?"
+  },
+  {
+    "id": "A005-clausula-penal",
+    "esperado": "civil",
+    "estilo": "formal-distinto",
+    "texto": "Acudo a fin de solicitar orientación jurídica respecto de un convenio de edificación pactado con una empresa del rubro para la ejecución de una nave industrial cuyo valor total asciende a $200.000.000. En dicho instrumento se estipuló una sanción pecuniaria de 1500 UF por cada jornada de desfase en la recepción final. Habiéndose constatado una inobservancia de las fechas fijadas equivalente a tres meses, se me exige actualmente el pago de $135.000.000 únicamente por concepto de penalizaciones, sumado al saldo restante de lo convenido. Deseo precisar si la gravedad de dicha penalidad guarda la debida proporcionalidad con el monto global del negocio o si resulta procedente interponer una solicitud de rebaja."
+  },
+  {
+    "id": "A005-clausula-penal",
+    "esperado": "civil",
+    "estilo": "ruido",
+    "texto": "Sabe que la empresa me esta cobrando 135 millones de pesos solo en multas mas lo que falta del contrato. Resulta que yo avia firmado un acuerdo con una constructora para construir una nave industrial de 200 millones de pesos, no se si importa pero un amigo me dijo que viniera para aca. El tema es que el trato fijaba una multa de 1500 UF diarios si avian retrasos y la obra se demoro 3 meces. ¿Queria saber si esa sancion guarda relacion con lo que vale el contrato o si uno puede pedir ke la reduzcan?"
+  },
+  {
+    "id": "A007-prescripcion-tarjeta",
+    "esperado": "civil",
+    "estilo": "coloquial",
+    "texto": "Mire, resulta que el Banco Santander me está cobrando una deuda de la tarjeta de crédito que no cancelo desde marzo de 2018. El tema es que me enviaron una carta unos abogados amenazándome con que me van a llevar a juicio. Quería saber si todavía tienen la opción de demandarme o si ya se les pasó el plazo."
+  },
+  {
+    "id": "A007-prescripcion-tarjeta",
+    "esperado": "civil",
+    "estilo": "formal-distinto",
+    "texto": "Se solicita orientación jurídica debido a que Banco Santander exige la cancelación de un saldo pendiente correspondiente a una tarjeta de crédito sin abonos desde marzo de 2018. En días recientes, se recibió una misiva emitida por asesores legales advirtiendo el inicio de acciones judiciales. Deseo confirmar si la institución mantiene la atribución de entablar un libelo o si la prescripción extintiva ya ha acaecido."
+  },
+  {
+    "id": "A007-prescripcion-tarjeta",
+    "esperado": "civil",
+    "estilo": "ruido",
+    "texto": "Oiga me llego una carta de unos abogados amenazando con demandarme, no se si importa pero esto me tiene re mal. Resulta que es por una deuda del Banco Santander por una tarjeta de credito que no pago desde marso del 2018. ¿Todavia me pueden demandar o ya paso el tienpo?"
+  },
+  {
+    "id": "A013-multas-jpl",
+    "esperado": "transito",
+    "estilo": "coloquial",
+    "texto": "Oye, me juntaron unas partes de tránsito por más de 300 lucas en el juzgado de policía local de acá de mi comuna. Los tengo pendientes desde el 2023 y recién me avisaron que me van a quitar la licencia para manejar. ¿Existe la opción de hacer vencer esas deudas o pedir un acuerdo para pagarlas?"
+  },
+  {
+    "id": "A013-multas-jpl",
+    "esperado": "transito",
+    "estilo": "formal-distinto",
+    "texto": "Quien suscribe mantiene infracciones vial impagas desde el año 2023, cuya cuantía supera los $300.000 ante el Juzgado de Policía Local correspondiente a su jurisdicción comunal. Habiéndose notificado la eventual sanción de suspensión del documento habilitante para conducir, se requiere consultar si resulta procedente alegar la prescripción de los cobros o formalizar algún convenio de pago."
+  },
+  {
+    "id": "A013-multas-jpl",
+    "esperado": "transito",
+    "estilo": "ruido",
+    "texto": "Hola me avisaron recien q me van a suspender la liciencia de conducir porq debo unos partes de transito del 2023. No se si importa pero ando re corto de plata ultimamente... la cosa es q sumados son mas de $300.000 en el jusgado de policia local de mi comuna y queria ver si esto se puede negociar o prescribir de alguna forma."
+  },
+  {
+    "id": "T2-multa-familia",
+    "esperado": "familia",
+    "estilo": "coloquial",
+    "texto": "En el comparendo el magistrado me dejó súper claro que si me sigo demorando en pasarle la manutención a mi cabro me van a chantear un castigo en plata por cada mes no pagado, y que esas sanciones se van a ir sumando."
+  },
+  {
+    "id": "T2-multa-familia",
+    "esperado": "familia",
+    "estilo": "formal-distinto",
+    "texto": "Durante la comparecencia judicial, la autoridad del tribunal de familia me apercibió de que, de persistir la morosidad en el pago de la prestación alimenticia adeudada a mi descendiente, se decretarán sanciones pecuniarias por cada período mensual en mora, las cuales ostentarán carácter acumulativo."
+  },
+  {
+    "id": "T2-multa-familia",
+    "esperado": "familia",
+    "estilo": "ruido",
+    "texto": "No se si importa pero me puse re nervioso en ese momento, el juez me advirtio en la audencia que me va a aplicar una multa por cada mes de atraso y q eso se junta todo si me sigo demorando en pagar la pensiom de mi hijo."
+  },
+  {
+    "id": "T4-sueldo-inspeccion",
+    "esperado": "laboral",
+    "estilo": "coloquial",
+    "texto": "Mire, le cuento que en la empresa no nos depositaron el sueldo de agosto completo. Lo peor es que el jefe nos juntó en una reunión y nos advirtió que si alguno iba a alegar a la Inspección del Trabajo nos echaba a todos al tiro. En total somos 22 trabajadores los perjudicados."
+  },
+  {
+    "id": "T4-sueldo-inspeccion",
+    "esperado": "laboral",
+    "estilo": "formal-distinto",
+    "texto": "Se constata una inobservancia en el pago íntegro de las remuneraciones correspondientes al periodo de agosto, la cual impacta a una nómina de 22 dependientes. Asimismo, durante una citación colectiva, la jefatura manifestó que el eventual ejercicio de acciones ante la Dirección del Trabajo acarrearía la desvinculación inmediata de la totalidad del personal involucrado."
+  },
+  {
+    "id": "T4-sueldo-inspeccion",
+    "esperado": "laboral",
+    "estilo": "ruido",
+    "texto": "Oiga no se si importa pero ando con una angustia terrible porq en la pega no nos pagaron el sueldo de agosto completo. Resulta que en la empresa somos 22 trabajadores afectados y el jefe en una reunion dijo que si llegabamos a reclamar a la Inspecion del Trabajo nos iba a despedir a todos juntos de una."
+  },
+  {
+    "id": "T6-desahucio-local",
+    "esperado": "civil",
+    "estilo": "coloquial",
+    "texto": "Mire, resulta que le arrendé un local comercial a un tipo en Providencia y ya lleva 6 meses sin pagarme ni un peso de la renta. Le mandé la carta certificada para que me entregara el inmueble, pero el hombre sigue metido ahí trabajando con su negocio como si nada. Lo que yo necesito es que me devuelvan la propiedad de una vez."
+  },
+  {
+    "id": "T6-desahucio-local",
+    "esperado": "civil",
+    "estilo": "formal-distinto",
+    "texto": "Quien suscribe mantiene un contrato de arrendamiento sobre un recinto comercial ubicado en la comuna de Providencia, respecto del cual la contraparte incurre en una mora de seis meses en el pago de los cánones correspondientes. Pese a haberse despachado la comunicación de término del acuerdo vía correo certificado, el ocupante persiste en la explotación de su actividad económica en el inmueble, motivo por el cual se solicita la pronta restitución del bien."
+  },
+  {
+    "id": "T6-desahucio-local",
+    "esperado": "civil",
+    "estilo": "ruido",
+    "texto": "Resulta que el tipo sigue metido en el local comercial con su negocio y no se sale. Yo le alquilé esa propiedad en Providencia y ya van 6 meces sin que me pague la renta. No sé si importa pero el otro día pasé a mirar por afuera, en fin, la cosa es k le mandé la carta de desahucio por correo certificado y no hay caso, así k requiero k me devuelvan la propiedad altiro."
+  },
+  {
+    "id": "PAGARE-ejecutivo",
+    "esperado": "civil",
+    "estilo": "coloquial",
+    "texto": "Oye, me dejaron un papel de un juicio por un pagaré que tenía con el banco. El crédito era de $15.500.000 en 12 cuotas de $1.291.666, pero me atrasé y no pagué desde la cuota de septiembre de 2025. Por eso, el banco me cobró todo de golpe y me están pidiendo $11.625.000 más un 1,8% de interés al mes, además de pedir que me vengan a embargar las cosas. ¿De qué forma me puedo defender?"
+  },
+  {
+    "id": "PAGARE-ejecutivo",
+    "esperado": "civil",
+    "estilo": "formal-distinto",
+    "texto": "Se me ha notificado formalmente una acción judicial ejecutiva originada por el cobro de un instrumento mercantil. La obligación suscrita alcanzaba la suma de $15.500.000, dividida en 12 parcialidades de $1.291.666. A raíz de la inobservancia en el cumplimiento a contar del vencimiento de septiembre de 2025, la institución bancaria hizo efectiva la caducidad anticipada del plazo, exigiendo el saldo de $11.625.000 junto con un interés mensual del 1,8%, decretando el mandamiento de ejecución y embargo. Solicito asesoría respecto a los mecanismos de defensa aplicables."
+  },
+  {
+    "id": "PAGARE-ejecutivo",
+    "esperado": "civil",
+    "estilo": "ruido",
+    "texto": "Oiga me llego un papel de que el banco me demando por un pagaré. No se si importa pero ando con harto estres por el trabajo. La cosa es que me estan pidiendo $11.625.000 mas el 1,8% de interes al mes y quieren embargarme todo, porque deje de pagar en la cuota de septiembre 2025. El prestamo era de $15.500.000 en 12 cuotas de $1.291.666 y me cobraron todo de una con la clasula esa. ¿como me puedo defender?"
+  },
+  {
+    "id": "SOFTWARE-competencia",
+    "esperado": "civil",
+    "estilo": "coloquial",
+    "texto": "Resulta que con mi empresa, una SpA, cerramos un acuerdo con Technovation S.A. para hacerles un software por 45 millones de pesos. Dejamos estipulado que todo era confidencial y que no podían copiar ni desarmar la tecnología. Nosotros les pasamos todos los códigos fuente, pero en agosto de 2025 dejaron de pagarnos las últimas dos cuotas que sumaban 15 millones, nos copiaron el código directo de los servidores de prueba, lanzaron un producto igual para hacernos competencia y cortaron el trato diciendo que nos habíamos atrasado. Debido a esto, los llevamos a juicio para que nos paguen los daños: 19 millones quinientos mil por las pérdidas directas, 35 millones por las ganancias que dejamos de percibir y 10 millones por el daño a la imagen de la empresa, fundamentando la acción en los artículos 1545, 1556 y 1558 del Código Civil y en la ley de competencia desleal."
+  },
+  {
+    "id": "SOFTWARE-competencia",
+    "esperado": "civil",
+    "estilo": "formal-distinto",
+    "texto": "Con motivo del convenio para la confección de soluciones informáticas pactado con Technovation S.A. por la suma de $45.000.000, mi representada (SpA) dio cumplimiento a la entrega del código fuente, habiéndose estipulado expresamente la reserva de la información y la prohibición de ingeniería inversa. No obstante, en agosto de 2025, la contraparte incurrió en la inobservancia de sus obligaciones al omitir el pago de los dos hitos finales equivalentes a $15.000.000. Sumado a ello, duplicaron la herramienta tecnológica desde la plataforma de pruebas, desplegaron una oferta comercial competidora y resolvieron unilateralmente el nexo contractual escudándose en supuestas demoras técnicas. Frente a dicha conducta, interpusimos una acción judicial de indemnización de perjuicios desglosada en $19.500.000 por daño emergente, $35.000.000 en concepto de lucro cesante y $10.000.000 por daño moral corporativo, amparados en las disposiciones de la ley de competencia desleal y los artículos 1545, 1556 y 1558 del Código Civil."
+  },
+  {
+    "id": "SOFTWARE-competencia",
+    "esperado": "civil",
+    "estilo": "ruido",
+    "texto": "Mire le explico el tema... resulta que en agosto 2025 la gente de Technovation S.A. nos dejo tirados sin pagar los ultimos dos hitos que eran $15.000.000. Nosotros como consultora SpA habiamos firmado con ellos un contrato de desarrollo de software por $45.000.000, con clausulas de confidencialidad y que no podian hacer ingenieria inversa. -no se si importa pero estabamos tapados de pega en esa epoca-. El asunto es q les entregamos los codigos fuente pero nos clonaron la cuestion desde los servidores de prueba, sacaron una app competidora y nos cancelaron el contrato alegando retrasos tecnicos. Por eso les metimos una demanda por indemnización de perjuicios exigiendo $19.500.000 de daño emergente, $35.000.000 de lucro cesante y $10.000.000 de daño moral corporativo, citando los articulos 1545, 1556 y 1558 del Código Civil y la ley de competencia desleal."
+  }
+]
