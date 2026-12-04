@@ -8,7 +8,6 @@ import { PaymentModal } from './components/PaymentModal';
 import { LegalHelpDraft } from './pages/LegalHelpDraft';
 import { DatosPage } from './pages/DatosPage';
 import { HomePage } from './pages/HomePage';
-import { PersonasPage } from './pages/PersonasPage';
 import { ProPage } from './pages/ProPage';
 import { TestDraftPanel } from './components/TestDraftPanel';
 import { LegalArea, SavedAnalysis, PremiumResult } from './types';
@@ -85,8 +84,6 @@ export default function App() {
             }
           })
           .catch(console.error);
-      } else if (paymentStatus === 'success') {
-        setAnalysisResult((prev) => (prev ? { ...prev, isPaid: true } : null));
       }
     }
   }, []);
@@ -280,9 +277,6 @@ export default function App() {
   if (isHomePath) {
     return <HomePage />;
   }
-  if (isPersonasPath) {
-    return <PersonasPage />;
-  }
   if (isProPath) {
     return <ProPage />;
   }
@@ -319,6 +313,7 @@ export default function App() {
                   isSaved={currentSavedId !== null}
                   onNewAnalysis={() => setAnalysisResult(null)}
                   isPaidInitial={analysisResult.isPaid}
+                  audience={isPersonasPath ? 'persona' : undefined}
                   premium={analysisResult.premium}
                   premiumFailed={analysisResult.premiumFailed}
                   onRetryPremium={handleRetryPremium}
@@ -329,7 +324,7 @@ export default function App() {
                   onAdminUnlock={handleAdminUnlock}
                 />
               ) : (
-                <CaseAnalyzer onAnalyze={handleAnalyze} isLoading={isLoading} />
+                <CaseAnalyzer onAnalyze={handleAnalyze} isLoading={isLoading} fixedAudience={isPersonasPath ? 'persona' : undefined} />
               )}
 
               {/* Calculadora de Plazos Finales: siempre debajo del diagnóstico.
