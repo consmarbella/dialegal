@@ -144,7 +144,10 @@ trackingRouter.post("/alertas/:id/leer", wrap(async (req, res) => {
 
 // A daily run is idempotent; dates are interpreted in Chile, not UTC.
 // Reminders use only dates explicitly entered and confirmed by the user.
-trackingRouter.get("/cron", wrap(async (req, res) => {
+trackingRouter.get("/cron", (_req, res, next) => {
+  if (!enabled()) { res.json({ ok: true, skipped: true }); return; }
+  next();
+}, wrap(async (req, res) => {
   const secret = process.env.CRON_SECRET || "";
   if (secret.length < 24 || !safeEqual(req.get("authorization") || "", "Bearer " + secret)) throw new HttpError(401, "No autorizado.");
   const db = await trackingDb();
