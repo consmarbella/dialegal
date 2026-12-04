@@ -15,10 +15,12 @@ interface CaseAnalyzerProps {
     audience: Audience;
   }) => void;
   isLoading: boolean;
+  fixedAudience?: Audience;
 }
 
-export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading }) => {
+export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading, fixedAudience }) => {
   const [audience, setAudience] = useState<Audience | null>(() => {
+    if (fixedAudience) return fixedAudience;
     try {
       const saved = localStorage.getItem('legalhelp_audience');
       if (saved === 'persona' || saved === 'abogado') return saved;
@@ -189,10 +191,10 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
         </div>
         <button
           type="button"
-          onClick={() => setAudience(null)}
+          onClick={() => fixedAudience ? window.location.assign('/abogados') : setAudience(null)}
           className="text-blue-700 hover:underline text-xs font-medium"
         >
-          Cambiar perfil
+          {fixedAudience ? 'Soy abogado' : 'Cambiar perfil'}
         </button>
       </div>
 
@@ -233,7 +235,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
 
               {/* 1-Line Benefit */}
               <p className="text-xs sm:text-sm text-slate-300 mt-3 max-w-sm mx-auto leading-relaxed font-medium">
-                En 2 minutos sabes cuánto tiempo tienes, qué riesgos corres y qué hacer HOY.
+                Comprende qué te están pidiendo, qué fechas debes comprobar y cuáles son tus próximos pasos.
               </p>
             </div>
 
@@ -252,7 +254,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
                   type="button"
                   onClick={() => {
                     formRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    setTimeout(() => fileInputRef.current?.click(), 300);
+                    fileInputRef.current?.click();
                   }}
                   className="w-full sm:w-auto flex-1 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 border border-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
@@ -336,7 +338,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
                   type="button"
                   onClick={() => {
                     formRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    setTimeout(() => fileInputRef.current?.click(), 300);
+                    fileInputRef.current?.click();
                   }}
                   className="w-full sm:w-auto flex-1 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 border border-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
@@ -441,7 +443,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
               ref={fileInputRef}
               onChange={(e) => e.target.files && processFiles(e.target.files)}
               multiple
-              accept="image/*,.pdf,.doc,.docx,.txt,.rtf,.odt,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp"
               className="hidden"
             />
             <div className="flex flex-col items-center justify-center gap-2">
@@ -449,10 +451,10 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
                 <Upload className="w-5 h-5" />
               </div>
               <p className="text-xs font-medium text-slate-700">
-                Haz clic o arrastra tus documentos legales: Word (.docx, .doc), PDF, Fotos o TXT
+                Haz clic o arrastra tus documentos legales: Word (.docx), PDF, fotos o TXT
               </p>
               <p className="text-[11px] text-slate-500">
-                Formatos permitidos: Word (.docx/.doc), PDF, JPG, PNG, TXT, ODT. La IA extraerá y analizará todo el contenido.
+                PDF, DOCX, JPG, PNG, WEBP o TXT. Puedes adjuntar archivos recibidos por correo o pegar el mensaje. El diagnóstico inicial es orientativo.
               </p>
             </div>
           </div>
@@ -510,7 +512,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
             ) : (
               <>
                 <FileSearch className="w-5 h-5" />
-                <span>Generar Diagnóstico Legal con IA Senior</span>
+                <span>Analizar mi caso gratis</span>
               </>
             )}
           </button>

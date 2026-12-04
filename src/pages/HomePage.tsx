@@ -49,7 +49,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
                 className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl text-lg font-medium transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex flex-col items-center gap-2"
               >
                 <Users className="w-6 h-6" />
-                <span>Soy persona o cliente</span>
+                <span>Analiza tu caso gratis</span>
               </button>
               <button
                 onClick={() => window.location.href = '/abogados'}
@@ -151,7 +151,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
                 onClick={() => window.location.href = '/personas'}
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-medium transition-colors"
               >
-                Analizar mi situación
+                Analizar mi caso gratis
               </button>
             </div>
 
