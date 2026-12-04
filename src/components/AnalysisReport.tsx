@@ -332,14 +332,14 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-slate-900">
-                {isUnlocked ? 'Diagnóstico Legal Completo Desbloqueado' : 'Resumen del Análisis Preliminar'}
+                {isUnlocked ? 'Diagnóstico ampliado' : 'Resumen del Análisis Preliminar'}
               </h2>
               <span className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase border ${
                 isUnlocked
                   ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                   : 'bg-amber-100 text-amber-800 border-amber-200'
               }`}>
-                {isUnlocked ? 'Pago Confirmado ($19.990 CLP)' : 'Resumen Gratuito'}
+                {isUnlocked ? 'Acceso autorizado' : 'Resumen Gratuito'}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -422,7 +422,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
           </div>
           <span className="text-[10px] uppercase tracking-widest font-bold px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-700 rounded flex items-center gap-1">
             {isUnlocked ? (
-              <span>DICTAMEN TÉCNICO COMPLETO</span>
+              <span>INFORME JURÍDICO</span>
             ) : (
               <span className="text-blue-700 font-extrabold">ORIENTACIÓN INICIAL GRATUITA</span>
             )}
@@ -951,7 +951,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
             <div className="text-center py-6 bg-slate-50 rounded-lg border border-slate-100 space-y-2">
               <MessageSquare className="w-8 h-8 text-slate-300 mx-auto" />
               <p className="text-xs text-slate-700 font-medium">
-                Escribe tu consulta legal sobre tu caso (4 preguntas gratuitas disponibles)
+                {isUnlocked ? 'Escribe una pregunta sobre tu caso.' : 'Escribe tu consulta legal sobre tu caso (4 preguntas gratuitas disponibles)'}
               </p>
               <p className="text-[11px] text-slate-500 max-w-md mx-auto italic">
                 Ejemplos: "¿Qué hago si ya venció el plazo de notificación?", "¿Cómo consigo patrocinio en la CAJ?", "¿Dónde reviso mi causa en la Oficina Judicial Virtual (OJV)?"
