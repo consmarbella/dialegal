@@ -469,10 +469,7 @@ app.post("/api/analyze", async (req, res) => {
       }
     }
 
-    // Fase D.2 + Fase I: la plataforma decide la materia con el texto del caso
-    // (relato + documento + adjuntos de texto), HÍBRIDA: determinista primero
-    // (señales + contexto por oración + corpus) y respaldo LLM solo si duda.
-    // El área declarada solo respalda o desempata; la discrepancia se anota.
+    // Clasificación semántica sobre fuentes del usuario, nunca sobre texto generado.
     const combinedText = [userStory, documentText, ...textosAdjuntos].filter(Boolean).join("\n");
     const resolucionMateria = await decidirMateriaHibrida(area, combinedText, getGeminiClients());
     const materia = resolucionMateria.slug ? MATERIAS[resolucionMateria.slug].nombre : null;
@@ -487,8 +484,8 @@ app.post("/api/analyze", async (req, res) => {
     if (resolucionMateria.slug) {
       const normasSemilla = MATERIAS[resolucionMateria.slug].normasSemilla || [];
       if (normasSemilla.length) {
-        promptContent += `\n\nNORMAS SEMELLA DEL ÁREA (citar las que apliquen al caso, verificadas contra Ley Chile - BCN): ${normasSemilla.join(", ")}\n`;
-        promptContent += `Si el caso invoca una ley distinta a estas, indícala expresamente con [VERIFICAR]. No inventes artículos ni números de ley que no estén en el relato ni en esta lista.\n`;
+        promptContent += `\n\nNORMAS CANDIDATAS DEL ÁREA (identificadores orientativos, todavía no verificados; citar solo si aplican y se recupera su texto oficial): ${normasSemilla.join(", ")}\n`;
+        promptContent += `No limites la investigación a estas normas candidatas. No afirmes una cita como verificada si no tienes su texto oficial. Marca las referencias pendientes [VERIFICAR].\n`;
       }
     }
 
@@ -542,7 +539,7 @@ app.post("/api/analyze", async (req, res) => {
       // (relato/documento), NUNCA del análisis cacheado: el texto generado
       // cita "cláusula penal", "prescripción penal", "multa" etc. de materias
       // que el relato no tiene y re-disparaba secundarias fantasma.
-      const resolucionMateriaCache = await decidirMateriaHibrida(area, combinedText, getGeminiClients());
+      const resolucionMateriaCache = resolucionMateria;
       const materiaCache = resolucionMateriaCache.slug ? MATERIAS[resolucionMateriaCache.slug].nombre : null;
       // Fase I.2: la caché guarda el análisis CON su pie de verificación BCN;
       // el resumen bcn se re-deriva (las normas ya consultadas salen de cache
@@ -587,16 +584,8 @@ app.post("/api/analyze", async (req, res) => {
 
     const analysis = response.text || "No se pudo generar el análisis legal. Por favor intenta nuevamente.";
 
-    // Fase I — fin de la circularidad: la materia final YA se decidió con el
-    // texto del caso ANTES de generar el análisis. Re-clasificar el texto
-    // GENERADO por el modelo era la raíz de las secundarias fantasma: el
-    // análisis de un caso civil cita "cláusula penal"/"prescripción" y
-    // re-disparaba Penal/Tránsito que el relato nunca mencionó. Solo se
-    // re-deriva si la decisión previa fue indeterminada (casos PDF-only
-    // donde el relato llegó por adjunto y aparece en el texto generado).
-    const resolucionFinal = resolucionMateria.slug
-      ? resolucionMateria
-      : await decidirMateriaHibrida(area, `${combinedText}\n${analysis}`, getGeminiClients());
+    // No reclasificar a partir del análisis generado: no es una fuente de hechos.
+    const resolucionFinal = resolucionMateria; // Nunca usar conclusiones generadas como evidencia de clasificación.
     const materiaFinal = resolucionFinal.slug ? MATERIAS[resolucionFinal.slug].nombre : null;
 
     // Fase I.2 — segunda pasada BCN sobre el ANÁLISIS GENERADO: cada artículo
@@ -616,10 +605,11 @@ app.post("/api/analyze", async (req, res) => {
         if (!pendVistos.has(k)) { citasBCNFree.pendientes.push(p); pendVistos.add(k); }
       }
     } catch (bcn2Err: any) {
-      console.warn(`[analyze][bcn] verificación del análisis falló (se entrega sin pie): ${String(bcn2Err?.message || bcn2Err).slice(0, 150)}`);
+      bcnDegradadoFree = true;
+      console.warn(`[analyze][bcn] verificación del análisis falló: ${String(bcn2Err?.message || bcn2Err).slice(0, 150)}`);
     }
     const pieBCN = pieVerificacionBCN(citasBCNFree, bcnDegradadoFree);
-    const analysisFinal = pieBCN ? `${analysis}\n\n${pieBCN}` : analysis;
+    const analysisFinal = `${bcnDegradadoFree ? "**[VERIFICACIÓN INCOMPLETA]** No se pudo completar el contraste con BCN; las conclusiones requieren revisión jurídica.\n\n" : ""}${analysis}${pieBCN ? `\n\n${pieBCN}` : ""}`;
 
     // FASE 10: registro de acceso (sin datos confidenciales)
     const ipStr = typeof analyzeIp === "string" ? analyzeIp : Array.isArray(analyzeIp) ? analyzeIp[0] : String(analyzeIp);
