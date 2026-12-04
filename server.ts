@@ -29,6 +29,12 @@ import { runWithCorpusForzado, runWithCorpusForzadoAsync } from "./src/server/co
 import type { DraftInput } from "./src/types.js";
 import { auditarUrlDatos } from "./src/server/datosScanner.js";
 import { derivarPlazoWidget } from "./src/server/plazoWidget.js";
+import {
+  validateUploadedFile,
+  detectPromptInjection,
+  logAccess,
+  hashIdentifier,
+} from "./src/server/security.js";
 
 // Combinación de TODAS las páginas SEO: 21 originales + 45 + 20 = 86 páginas (+home = 87 URLs)
 const ALL_SEO_PAGES = ALL_SEO_PAGES_SHARED;
@@ -396,6 +402,16 @@ app.post("/api/analyze", async (req, res) => {
     if (files && Array.isArray(files)) {
       for (const file of files) {
         if (file.data) {
+          // FASE 10: validación de archivo subido
+          const fileValidation = validateUploadedFile({
+            fileName: file.name || "archivo_desconocido",
+            mimeType: file.mimeType || "",
+            size: Buffer.from(file.data, "base64").length,
+          });
+          if (!fileValidation.valid) {
+            continue; // saltar archivo no permitido
+          }
+
           const fileName = (file.name || "").toLowerCase();
           const mime = (file.mimeType || "").toLowerCase();
           const isWordDoc =
@@ -411,8 +427,14 @@ app.post("/api/analyze", async (req, res) => {
               const result = await mammoth.extractRawText({ buffer });
               const extractedText = result.value;
               if (extractedText && extractedText.trim()) {
-                textosAdjuntos.push(extractedText.trim());
-                promptContent += `\n\n--- DOCUMENTO WORD ADJUNTADO: ${file.name || "documento.docx"} ---\n${extractedText.trim()}\n`;
+                const safeText = extractedText.trim();
+                // FASE 10: detección de prompt injection en documentos
+                const injection = detectPromptInjection(safeText);
+                if (injection.detected) {
+                  console.warn(`[seguridad] Prompt injection detectado en archivo ${file.name}: ${injection.patterns.join(", ")}`);
+                }
+                textosAdjuntos.push(safeText);
+                promptContent += `\n\n--- DOCUMENTO WORD ADJUNTADO: ${fileValidation.sanitizedName || file.name || "documento.docx"} ---\n${safeText}\n`;
               }
             } catch (docxErr) {
               console.error("Error extrayendo texto del archivo Word:", docxErr);
@@ -421,8 +443,14 @@ app.post("/api/analyze", async (req, res) => {
             try {
               const textContent = Buffer.from(file.data, "base64").toString("utf-8");
               if (textContent && textContent.trim()) {
-                textosAdjuntos.push(textContent.trim());
-                promptContent += `\n\n--- DOCUMENTO TEXTO ADJUNTADO: ${file.name || "archivo.txt"} ---\n${textContent.trim()}\n`;
+                const safeText = textContent.trim();
+                // FASE 10: detección de prompt injection en documentos
+                const injection = detectPromptInjection(safeText);
+                if (injection.detected) {
+                  console.warn(`[seguridad] Prompt injection detectado en archivo ${file.name}: ${injection.patterns.join(", ")}`);
+                }
+                textosAdjuntos.push(safeText);
+                promptContent += `\n\n--- DOCUMENTO TEXTO ADJUNTADO: ${fileValidation.sanitizedName || file.name || "archivo.txt"} ---\n${safeText}\n`;
               }
             } catch (txtErr) {
               console.error("Error leyendo texto adjunto:", txtErr);
@@ -592,6 +620,18 @@ app.post("/api/analyze", async (req, res) => {
     }
     const pieBCN = pieVerificacionBCN(citasBCNFree, bcnDegradadoFree);
     const analysisFinal = pieBCN ? `${analysis}\n\n${pieBCN}` : analysis;
+
+    // FASE 10: registro de acceso (sin datos confidenciales)
+    const ipStr = typeof analyzeIp === "string" ? analyzeIp : Array.isArray(analyzeIp) ? analyzeIp[0] : String(analyzeIp);
+    logAccess({
+      ip: ipStr,
+      endpoint: "/api/analyze",
+      method: "POST",
+      statusCode: 200,
+      userAgent: (() => { const ua = (req.headers as Record<string, string | string[] | undefined>)['user-agent']; return typeof ua === "string" ? ua : Array.isArray(ua) ? ua[0] : undefined; })(),
+      hasDocument: Boolean(files && files.length > 0),
+      audience,
+    });
 
     setCached(aKey, analysisFinal);
     res.json({
