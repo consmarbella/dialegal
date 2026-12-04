@@ -450,6 +450,20 @@ app.post("/api/analyze", async (req, res) => {
     const materia = resolucionMateria.slug ? MATERIAS[resolucionMateria.slug].nombre : null;
     promptContent = `${lineaMateriaPrompt(resolucionMateria)}\n` + promptContent;
 
+    // FASE 1-A: inyectar normas semilla del área detectada para que el LLM
+    // cite normas correctas en vez de adivinar. Las normasSemilla viven en
+    // materias.ts (MATERIAS[slug].normasSemilla) y son claves de NORMA_IDS
+    // de bcnLeyChile.ts. Esto no es una llamada a BCN: solo se inyectan los
+    // identificadores de norma para que el modelo los cite y luego BCN los
+    // verifique en la pasada post-generación.
+    if (resolucionMateria.slug) {
+      const normasSemilla = MATERIAS[resolucionMateria.slug].normasSemilla || [];
+      if (normasSemilla.length) {
+        promptContent += `\n\nNORMAS SEMELLA DEL ÁREA (citar las que apliquen al caso, verificadas contra Ley Chile - BCN): ${normasSemilla.join(", ")}\n`;
+        promptContent += `Si el caso invoca una ley distinta a estas, indícala expresamente con [VERIFICAR]. No inventes artículos ni números de ley que no estén en el relato ni en esta lista.\n`;
+      }
+    }
+
     // Fase I.2 — BCN también en el diagnóstico GRATUITO: si el texto del caso
     // trae citas (demanda pegada, escrito, sentencia), sus artículos se traen
     // del XML oficial de Ley Chile y entran al prompt como verdad normativa
