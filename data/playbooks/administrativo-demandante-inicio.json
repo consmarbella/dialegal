@@ -1,0 +1,30 @@
+{
+  "id": "administrativo-demandante-inicio",
+  "materia": "administrativo",
+  "rol": "demandante",
+  "etapa": "inicio",
+  "verificadaPorAbogado": false,
+  "estructura": [
+    "EN LO PRINCIPAL: RECURSO DE PROTECCIÓN O RECLAMACIÓN DE ILEGALIDAD contra acto administrativo. Encabezado S.J.L. de la Corte de Apelaciones.",
+    "HECHOS: acto administrativo impugnado, fecha de notificación, entidad, vulneración de garantía constitucional.",
+    "DERECHO: Constitución (art. 19 N° 3 y 20), Ley 19.880, Ley 20.285.",
+    "PETITORIO NUMERADO: dejar sin efecto el acto administrativo, restablecer el derecho vulnerado, con costas.",
+    "PRIMER OTROSÍ: acompañar el acto administrativo, resolución exenta, notificación, informe técnico.",
+    "SEGUNDO OTROSÍ: patrocinio y poder."
+  ],
+  "tactica": [
+    "Verificar que el acto administrativo esté debidamente notificado y publicado (Ley 19.880).",
+    "Si hay silencio administrativo: solicitar que se declare el rechazo tácito y presentar recurso.",
+    "Verificar el plazo para presentar el recurso de protección (30 días desde la notificación).",
+    "Si hay Ley 20.285 (transparencia): solicitar información antes de recurrir si falta antecedente.",
+    "Acompañar informe técnico o legal que fundamenten la ilegalidad del acto."
+  ],
+  "noAlegar": [
+    "No presentar recurso sin el acto administrativo notificado.",
+    "No omitir el plazo de 30 días para el recurso de protección.",
+    "No fundamentar el recurso solo en disconformidad sin vicio de legalidad o constitucionalidad."
+  ],
+  "normasBase": ["Constitución art. 19", "Constitución art. 20", "Ley 19.880", "Ley 20.285"],
+  "plazoId": null,
+  "alertas": { "plazoFatal": "30 días desde la notificación del acto administrativo para recurso de protección.", "requierePatrocinio": true }
+}

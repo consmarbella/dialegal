@@ -1,0 +1,32 @@
+{
+  "id": "laboral-demandante-inicio",
+  "materia": "laboral",
+  "rol": "demandante",
+  "etapa": "inicio",
+  "verificadaPorAbogado": false,
+  "estructura": [
+    "EN LO PRINCIPAL: DEMANDA LABORAL (despido, cotizaciones, feriado, acoso, etc.). Encabezado S.J.L. DE LETRAS DEL TRABAJO.",
+    "HECHOS: relación laboral, fecha de inicio y término, funciones, remuneración, causal del despido o vulneración.",
+    "DERECHO: Código del Trabajo (CT) artículos aplicables según el tipo de acción.",
+    "PETITORIO NUMERADO: indemnización por años de servicio, sustituto del aviso, feriado proporcional, cotizaciones, etc.",
+    "PRIMER OTROSÍ: acompañar certificados de cotización, finiquito, carta de despido, liquidaciones.",
+    "SEGUNDO OTROSÍ: patrocinio y poder."
+  ],
+  "tactica": [
+    "Despido injustificado: indemnización por años de servicio (Art. 162 CT, inciso 1°), sustituto del aviso (Art. 162 CT, inciso 2°), feriado proporcional.",
+    "Despido por necesidades de la empresa (Art. 161 CT): indemnización equivalente a 30 días de la última remuneración por año de servicio o fracción superior a 6 meses.",
+    "Nulidad del despido / Ley Bustos (Art. 162 CT): si no se acreditó pago de cotizaciones al momento del término, el despido es ineficaz. NO prometer pago futuro ni convalidación.",
+    "Cotizaciones previsionales impagas (Art. 162 CT): exigir pago de cotizaciones + reajuste + intereses.",
+    "Tutela laboral (Art. 485 CT): si hay vulneración de derechos fundamentales, presentar acción de tutela con plazo de 60 días hábiles.",
+    "Acoso laboral (Ley 21.643): si hay hostigamiento, presentar denuncia ante la Inspección del Trabajo o acción de tutela."
+  ],
+  "noAlegar": [
+    "No prometer pago o regularización futura de cotizaciones (Ley Bustos / Art. 162 CT).",
+    "No allanarse en condicional ('si existiere saldo', 'lo que corresponda').",
+    "No alegar causales de despido no invocadas en la carta de despido.",
+    "No solicitar montos sin acreditar documentalmente (liquidaciones, certificados de cotización)."
+  ],
+  "normasBase": ["CT art. 161", "CT art. 162", "CT art. 168", "CT art. 452", "CT art. 485", "Ley 21.643", "Ley 19.631", "Ley 19.728"],
+  "plazoId": "laboral_contestacion",
+  "alertas": { "plazoFatal": "Verificar plazo de 60 días hábiles para tutela laboral (CT art. 486).", "requierePatrocinio": true }
+}

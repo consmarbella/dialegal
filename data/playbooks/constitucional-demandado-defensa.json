@@ -1,0 +1,31 @@
+{
+  "id": "constitucional-demandado-defensa",
+  "materia": "constitucional",
+  "rol": "demandado",
+  "etapa": "defensa",
+  "verificadaPorAbogado": false,
+  "estructura": [
+    "EN LO PRINCIPAL: CONTESTACIÓN DE RECURSO DE PROTECCIÓN O AUTO ACORDADO del Tribunal Constitucional. Encabezado S.J.L. de la Corte de Apelaciones o TC.",
+    "HECHOS: acto o omisión vulnerante, fecha, autoridad, garantía constitucional afectada.",
+    "DERECHO: Constitución Política (art. 19), Ley 19.968, Ley 20.609 (Zamudio), Ley 21.719 (datos personales).",
+    "EXCEPCIONES: falta de interés legítimo, caducidad, ausencia de vulneración constitucional.",
+    "PETITORIO: rechazar el recurso de protección, declarar inadmisible, o desestimar la acción.",
+    "PRIMER OTROSÍ: acompañar actas, resoluciones, informes de la autoridad recurrida.",
+    "SEGUNDO OTROSÍ: patrocinio y poder."
+  ],
+  "tactica": [
+    "Verificar que el recurso cumpla con los requisitos de admisibilidad (art. 20 Constitución, Ley 19.968).",
+    "Oponer excepción de falta de interés legítimo o caducidad del recurso.",
+    "Si hay vulneración alegada: demostrar que la actuación de la autoridad respetó las garantías constitucionales.",
+    "Verificar que el recurso no sea una repetición de procesos ya resueltos (cosa juzgada constitucional).",
+    "Si hay Ley 20.609 (Zamudio): evaluar si hay discriminación arbitraria acreditada."
+  ],
+  "noAlegar": [
+    "No reconocer vulneraciones constitucionales sin fundamento en actas y resoluciones.",
+    "No omitir la excepción de caducidad cuando el recurso esté fuera de plazo.",
+    "No presentar argumentos sin relación con la garantía constitucional invocada."
+  ],
+  "normasBase": ["Constitución art. 19", "Constitución art. 20", "Ley 19.968", "Ley 20.609", "Ley 21.719"],
+  "plazoId": null,
+  "alertas": { "requierePatrocinio": true }
+}

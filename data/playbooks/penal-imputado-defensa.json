@@ -5,24 +5,27 @@
   "etapa": "defensa",
   "verificadaPorAbogado": false,
   "estructura": [
-    "ESCRITO DE DEFENSA ante el Ministerio Público / Tribunal según etapa. Sin 'S.J.L.' — el sistema penal usa 'S.S.' ante juez de garantía.",
-    "IDENTIFICACIÓN del imputado y de la causa (RIT/RUC).",
-    "EN LO PRINCIPAL: solicitud concreta (diligencias, cautela de garantías, sobreseimiento, revisión de medida cautelar).",
-    "HECHOS y FUNDAMENTOS jurídicos (CPP).",
-    "PETITORIO NUMERADO.",
-    "OTROSÍES según corresponda."
+    "EN LO PRINCIPAL: DEFENSA PENAL ante el Juzgado de Garantía o Tribunal de Juicio Oral. Encabezado S.J.L. con RUC.",
+    "HECHOS: versión del imputado, fecha, lugar, circunstancias del supuesto delito.",
+    "DERECHO: Código Penal, Ley 19.696 (CPP), Ley 20.000 (drogas), Ley 20.084 (adolescentes).",
+    "EXCEPCIONES Y DEFENSAS: falta de intención, legítima defensa, insuficiencia de prueba, etc.",
+    "PETITORIO: sobreseimiento, absolución, o aplicación de la pena mínima.",
+    "PRIMER OTROSÍ: ofrecer pruebas (testimonial, pericial, documental, inspección).",
+    "SEGUNDO OTROSÍ: patrocinio y poder (defensor público o particular)."
   ],
   "tactica": [
-    "Etapa investigación: solicitar diligencias al Ministerio Público (Art. 183 CPP) — entrevistas, peritajes, exhibiciones — para reunir prueba de descargo.",
-    "Cautela de garantías (Art. 10 CPP): si se vulneran derechos fundamentales en la investigación, pedir cautela al juez de garantía.",
-    "Sobreseimiento: evaluar sobreseimiento definitivo (Art. 250 letra a CPP, falta de antecedentes para estimar participación) o temporal.",
-    "Medidas cautelares: pedir revisión/sustitución (Art. 144 CPP) si la prisión preventiva o medida impuesta es desproporcionada; overtime argumentar peligro de fuga/obstrucción según el caso.",
-    "Presunción de inocencia (Art. 1 CPP) y carga de la prueba fiscal: exigir estándar de 'fundamentos plausibles' para任何 medida restrictiva."
+    "Verificar que la formalización de la investigación respete los plazos del CPP.",
+    "Si hay prisión preventiva: solicitar revisión o sustitución por medidas cautelares menos gravosas.",
+    "Exigir al Ministerio Público la carga probatoria de cada elemento del delito.",
+    "Si hay defectos en la notificación o citación: oponer nulidad de actuaciones.",
+    "Evaluar posibilidad de salida alternativa (suspensión condicional, reparación, mediación)."
   ],
   "noAlegar": [
-    "No reconocer hechos sin revisar la carpeta de investigación.",
-    "No declarar sin asesoría: el imputado tiene derecho a silencio (Art. 7 letra d CPP)."
+    "No confesarse culpable sin asesoría de defensor.",
+    "No presentar pruebas sin relación con los hechos imputados.",
+    "No omitir plazos de apelación de sentencias (5 días hábiles)."
   ],
-  "normasBase": ["CPP art. 1", "CPP art. 7", "CPP art. 10", "CPP art. 144", "CPP art. 183", "CPP art. 250"],
-  "alertas": { "medidasCautelares": true, "requierePatrocinio": true }
+  "normasBase": ["CP art. 1", "CP art. 11", "CPP art. 1", "Ley 19.696", "Ley 20.000", "Ley 20.084"],
+  "plazoId": null,
+  "alertas": { "plazoFatal": "Verificar plazos de apelación (5 días hábiles) y prisión preventiva.", "requierePatrocinio": true }
 }

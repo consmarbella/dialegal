@@ -1,0 +1,30 @@
+{
+  "id": "transito-demandante-inicio",
+  "materia": "transito",
+  "rol": "demandante",
+  "etapa": "inicio",
+  "verificadaPorAbogado": false,
+  "estructura": [
+    "EN LO PRINCIPAL: RECURSO DE APELACIÓN / DESCARGOS ante el Juzgado de Policía Local o apelación ante la Corte de Apelaciones. Encabezado S.J.L. con ROL/RIT.",
+    "HECHOS: infracción cometida, fecha, lugar, vehículo, conductor, notificación recibida.",
+    "DERECHO: Ley 18.290 (Tránsito), Ley 18.287 (procedimiento JPL), normativa municipal.",
+    "PETITORIO NUMERADO: absolución, reducción de sanción, prescripción, archivo del sumario.",
+    "PRIMER OTROSÍ: acompañar licencia de conducir, permiso de circulación, seguro SOAP, fotos, testigos.",
+    "SEGUNDO OTROSÍ: patrocinio si aplica."
+  ],
+  "tactica": [
+    "Apelación de sentencia JPL: plazo de 5 días hábiles desde la notificación (Ley 18.287 art. 32).",
+    "Prescripción de multas: verificar si la acción para cobrar está prescrita (Ley 18.290).",
+    "Vicio en la notificación de la boleta: si no hubo notificación fehaciente, la sanción puede impugnarse.",
+    "Si hay accidente con lesiones o daños: evaluar responsabilidad civil ante el juzgado civil competente (la JPL es solo infraccional).",
+    "Verificar canal de ingreso del JPL (online/presencial) para presentar escritos correctamente."
+  ],
+  "noAlegar": [
+    "No dejar vencer el plazo de apelación (5 días hábiles, es breve).",
+    "No confundir la vía infraccional JPL con la civil por daños y perjuicios.",
+    "No presentar descargos sin verificar el canal de ingreso del JPL correspondiente."
+  ],
+  "normasBase": ["Ley 18.287 art. 13", "Ley 18.287 art. 32", "Ley 18.290", "Ley 15.231"],
+  "plazoId": "transito_apelacion_jpl",
+  "alertas": { "plazoFatal": "Apelar dentro de 5 días hábiles desde la notificación de la sentencia JPL (Ley 18.287 art. 32).", "requierePatrocinio": true }
+}

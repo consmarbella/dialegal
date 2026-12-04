@@ -5,23 +5,27 @@
   "etapa": "defensa",
   "verificadaPorAbogado": false,
   "estructura": [
-    "EN LO PRINCIPAL: CONTESTACION DE DEMANDA DE FAMILIA. Encabezado S.J.L. DE FAMILIA.",
-    "CONTESTACION de demanda + EVENTUAL DEMANDA RECONVENCIONAL (ej. rebaja/cese de alimentos, relacion directa y regular, cuidado personal).",
-    "OFRECIMIENTO DE PRUEBA para la audiencia preparatoria (documental, testimonial, pericial social).",
-    "MEDIACION PREVIA FRUSTRADA obligatoria (Ley 19.968) - acreditar que se realizo o solicitarla.",
-    "PETITORIO NUMERADO con rechazo o acogimiento parcial.",
-    "OTROSI: documentos, patrocinio y poder."
+    "EN LO PRINCIPAL: CONTESTACIÓN DE DEMANDA DE FAMILIA. Encabezado S.J.L. DE FAMILIA.",
+    "EXCEPCIONES PREVIAS: incompetencia, falta de legitimación, prescripción.",
+    "NEGATIVA DE HECHOS: responder cada hecho de la demanda por numerales.",
+    "DEFENSAS DE FONDO: capacidad económica, mejor interés del niño, etc.",
+    "PETITORIO: rechazar la demanda o reducir la pensión solicitada, con costas.",
+    "PRIMER OTROSÍ: acompañar liquidaciones de sueldo, gastos, certificados.",
+    "SEGUNDO OTROSÍ: patrocinio y poder."
   ],
   "tactica": [
-    "Verificar MEDIACION PREVIA FRUSTRADA: en materia de familia es obligatoria antes de la demanda (Ley 19.968). Si no hubo, oponer la excepcion correspondiente.",
-    "En alimentos: revisar carga probatoria de necesidades del menor y capacidad economica del alimentante (Arts. 321 y 323 CC, Ley 14.908). Si hay cambio de circunstancias, reconvencion de rebaja/cese.",
-    "En cuidado personal / relacion directa y regular: considerar siempre la reconvencion si el cliente busca un regimen distinto al pedido.",
-    "Aportar informe social / pericial psicologico si la controversia afecta al menor (interes superior del nino)."
+    "Si hay demanda de alimentos: verificar ingresos reales del demandante y necesidades del alimentario.",
+    "Si hay cuidado personal: presentar plan de cuidados y propuesta de régimen de visitas.",
+    "Solicitar mediación familiar si aún no se ha realizado.",
+    "Si hay violencia intrafamiliar denunciada: solicitar investigación y pruebas de la veracidad de los hechos.",
+    "Verificar que la pensión solicitada no exceda el mínimo legal ni sea desproporcionada."
   ],
   "noAlegar": [
-    "No omitir la acreditacion de la mediacion previa.",
-    "No introducir antecedentes que perjudiquen al menor sin evaluacion pericial."
+    "No reconocer obligaciones alimentarias sin acreditar parentesco o convivencia.",
+    "No omitir la mediación familiar cuando sea requisito previo.",
+    "No solicitar montos sin fundamento en documentos de ingresos y gastos."
   ],
-  "normasBase": ["Ley 19.968", "Ley 14.908", "CC art. 321", "CC art. 323"],
+  "normasBase": ["Ley 19.968", "Ley 14.908", "CC art. 229", "CC art. 230", "CPC art. 159"],
+  "plazoId": "familia_apelacion",
   "alertas": { "requierePatrocinio": true }
 }

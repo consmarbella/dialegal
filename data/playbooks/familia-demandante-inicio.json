@@ -1,0 +1,30 @@
+{
+  "id": "familia-demandante-inicio",
+  "materia": "familia",
+  "rol": "demandante",
+  "etapa": "inicio",
+  "verificadaPorAbogado": false,
+  "estructura": [
+    "EN LO PRINCIPAL: DEMANDA DE FAMILIA (alimentos, divorcio, cuidado personal, etc.). Encabezado S.J.L. DE FAMILIA.",
+    "HECHOS: relación de parentesco o convivencia, hijos menores, situación económica, necesidades.",
+    "DERECHO: Ley 19.968 (matrimonio civil), Ley 14.908 (alimentos), Código Civil (arts. 229, 230, etc.).",
+    "PETITORIO NUMERADO: pensión de alimentos, cuidado personal, régimen de visitas, etc.",
+    "PRIMER OTROSÍ: acompañar certificados de nacimiento, matrimonio, liquidaciones de sueldo, gastos.",
+    "SEGUNDO OTROSÍ: patrocinio y poder."
+  ],
+  "tactica": [
+    "Pensión de alimentos (Ley 14.908): calcular según ingresos del alimentante y necesidades del alimentario. Mínimo legal vigente.",
+    "Cuidado personal y régimen de visitas: priorizar el interés superior del niño/adolescente.",
+    "Divorcio (Ley 19.968): verificar causal (acuerdo de voluntad, separación de hecho de 1 año, etc.).",
+    "Audiencia de acuerdo: intentar conciliación antes del juicio para reducir costos y tiempos.",
+    "Si hay violencia intrafamiliar: solicitar medida de protección ante el tribunal de familia."
+  ],
+  "noAlegar": [
+    "No solicitar montos de alimentos sin fundamento en ingresos y necesidades acreditados.",
+    "No omitir la mediación familiar cuando sea requisito previo.",
+    "No presentar demandas sin acreditar la relación de parentesco o convivencia."
+  ],
+  "normasBase": ["Ley 19.968", "Ley 14.908", "CC art. 229", "CC art. 230", "CPC art. 159"],
+  "plazoId": "familia_apelacion",
+  "alertas": { "requierePatrocinio": true }
+}

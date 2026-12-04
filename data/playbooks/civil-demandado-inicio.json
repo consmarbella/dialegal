@@ -1,0 +1,33 @@
+{
+  "id": "civil-demandado-inicio",
+  "materia": "civil",
+  "rol": "demandado",
+  "etapa": "inicio",
+  "verificadaPorAbogado": false,
+  "estructura": [
+    "EN LO PRINCIPAL: CONTESTACIÓN DE DEMANDA CIVIL. Encabezado S.J.L. con RIT (si causa iniciada) o RIT 'por asignar' y carátula.",
+    "EXCEPCIONES PREVIAS: incompetencia, litispendencia, cosa juzgada, prescripción, caducidad, etc. (Arts. 254 y ss. CPC).",
+    "NEGATIVA DE HECHOS: responder cada hecho de la demanda por numerales, admitir o controvertir expresamente.",
+    "DEFENSAS DE FONDO: cláusula penal, excepción de contrato no cumplido, prescripción, etc.",
+    "PETITORIO: rechazar la demanda en todas sus partes, con costas.",
+    "PRIMER OTROSÍ: ofrecimiento de pruebas (documental, testimonial, pericial, confesional, inspección).",
+    "SEGUNDO OTROSÍ: patrocinio y poder."
+  ],
+  "tactica": [
+    "Verificar si la demanda tiene los requisitos del Art. 254 CPC (personería, partes, hechos, derecho, petitorio). Si falta alguno, opón excepción previa de ineptitud del libelo.",
+    "Si es juicio ejecutivo (Ley 19.983): verificar si la factura tiene recibo de conformidad y no fue reclamada dentro de 8 días. Si no cumple requisitos, oponer excepción previa.",
+    "Si hay cláusula penal (CC art. 1535): evaluar si es excesiva y solicitar reducción judicial.",
+    "Si hay prescripción (CC arts. 2514, 2523): verificar el plazo aplicable y oponerla como excepción previa.",
+    "Cuantificar el daño emergente y lucro cesante con fundamento probatorio (CC art. 1556). No pedir 'indemnización a tasarse' sin antecedentes.",
+    "No allanarse en condicional ni reconocer sumas que no sean líquidas, ciertas e indiscutidas."
+  ],
+  "noAlegar": [
+    "No allanarse 'por si acaso' ni ofrecer pagar 'lo que corresponda'.",
+    "No admitir hechos que no estén probados por documentos del expediente.",
+    "No solicitar reducción de cláusula penal sin demostrar que es excesiva o el cumplimiento parcial.",
+    "No presentar excepciones contradictorias con la propia posición del caso."
+  ],
+  "normasBase": ["CC art. 1545", "CC art. 1556", "CC art. 1698", "CC arts. 2514-2523", "CC art. 1535", "CPC art. 254", "CPC art. 309", "Ley 19.983 art. 3"],
+  "plazoId": "civil_contestacion",
+  "alertas": { "plazoFatal": "Contestar dentro de 18 días hábiles desde la notificación (CPC art. 258).", "requierePatrocinio": true }
+}
