@@ -785,6 +785,229 @@ export function bloquePromptBCN(v: { verificados: BcnArticuloVerificado[]; pendi
   return s;
 }
 
+// ═════════════════════════════════════════════════════════════════════════════
+// FASE 4 — API de recuperación normativa (nombres estándar del MASTER PLAN)
+// ═════════════════════════════════════════════════════════════════════════════
+
+/** Norma almacenada con metadatos de verificación y trazabilidad. */
+export interface NormaAlmacenada {
+  idOficial: number;              // idNorma canónico de Ley Chile
+  numeroLey: string | null;       // "18.290" o null para códigos/DFL
+  tipo: "Ley" | "DFL" | "DFL" | "Codigo" | "Otro";
+  titulo: string;
+  articulos: Array<{ numero: string; texto: string; idParte?: string }>;
+  fechaPublicacion: string | null;
+  fechaVigencia: string | null;
+  historialModificaciones: string[]; // fechas de versiones conocidas
+  urlOficial: string;
+  fechaRecuperacion: string;      // ISO fecha de esta consulta
+  hashContenido: string;          // hash SHA-256 simplificado del XML
+  derogado: boolean;
+  vigenteEn: string | null;       // fecha hasta la que se verificó vigencia
+}
+
+function hashSimple(s: string): string {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h).toString(16).padStart(8, "0");
+}
+
+/** Almacena en caché una norma recuperada con sus metadatos completos. */
+const normasAlmacenadasCache = new Map<number, NormaAlmacenada>();
+
+function normaAlmacenadaDeEntrada(
+  idNorma: number,
+  entry: NormaCacheEntry,
+  numeroLey: string | null,
+  tipo: NormaAlmacenada["tipo"],
+  titulo: string | null,
+): NormaAlmacenada {
+  const partes = extraerPartes(entry.xml);
+  const articulos = partes.map((p) => ({
+    numero: p.nombre ?? "",
+    texto: p.texto,
+    idParte: p.idParte,
+  }));
+  const fechaVersion = entry.fechaVersion || null;
+  const hash = hashSimple(entry.xml);
+  const norma: NormaAlmacenada = {
+    idOficial: entry.normaId ?? idNorma,
+    numeroLey,
+    tipo,
+    titulo: titulo ?? `Norma ${idNorma}`,
+    articulos,
+    fechaPublicacion: fechaVersion,
+    fechaVigencia: entry.derogado ? null : fechaVersion,
+    historialModificaciones: fechaVersion ? [fechaVersion] : [],
+    urlOficial: `https://www.bcn.cl/leychile/navegar?idNorma=${idNorma}`,
+    fechaRecuperacion: new Date().toISOString().slice(0, 10),
+    hashContenido: hash,
+    derogado: entry.derogado,
+    vigenteEn: entry.derogado ? null : fechaVersion,
+  };
+  normasAlmacenadasCache.set(idNorma, norma);
+  return norma;
+}
+
+/** buscarNorma(): busca una norma por nombre o número de ley.
+ *  Resuelve contra NORMA_IDS (semilla), LEY_EXTRA o canal genérico idLey.
+ */
+export async function buscarNorma(
+  referencia: string,
+): Promise<NormaAlmacenada | null> {
+  const ref = referencia.trim();
+
+  // (1) Semilla por clave (ej. "CC", "CT", "CPC", "L18290")
+  const claveUpper = ref.toUpperCase().replace(/^L/, "");
+  for (const [key, def] of Object.entries(NORMA_IDS)) {
+    if (key.toUpperCase() === claveUpper || key.toUpperCase() === ref.toUpperCase()) {
+      const entry = await getNorma(def.id);
+      if (!entry) return null;
+      const tituloM = entry.xml.slice(0, 20000).match(/<TituloNorma[^>]*>([\s\S]{0,300}?)<\/TituloNorma>/);
+      const titulo = tituloM ? limpiarTexto(tituloM[1]).slice(0, 200) : def.nombre;
+      return normaAlmacenadaDeEntrada(def.id, entry, null, "Codigo", titulo);
+    }
+  }
+
+  // (2) Por número de ley (ej. "18.290", "Ley 18.290", "18290")
+  const numMatch = ref.match(/\b(\d{1,2}(?:\.\d{3})|\d{4,5})\b/);
+  if (numMatch) {
+    const numNorma = String(parseInt(numMatch[1].replace(/\./g, ""), 10));
+    const extra = LEY_EXTRA[numNorma];
+    if (extra) {
+      const entry = await getNorma(extra.idNorma);
+      if (!entry) return null;
+      return normaAlmacenadaDeEntrada(extra.idNorma, entry, numNorma, "Ley", extra.nombre);
+    }
+    // Canal genérico idLey
+    const resuelto = await resolverLeyGenerica(numNorma);
+    if (!resuelto) return null;
+    const entry = await getNorma(resuelto.idNorma);
+    if (!entry) return null;
+    return normaAlmacenadaDeEntrada(resuelto.idNorma, entry, numNorma, "Ley", resuelto.nombre);
+  }
+
+  // (3) Por detección en NORMA_IDS (nombre completo)
+  for (const [key, def] of Object.entries(NORMA_IDS)) {
+    if (def.detect.test(ref)) {
+      const entry = await getNorma(def.id);
+      if (!entry) return null;
+      const tituloM = entry.xml.slice(0, 20000).match(/<TituloNorma[^>]*>([\s\S]{0,300}?)<\/TituloNorma>/);
+      const titulo = tituloM ? limpiarTexto(tituloM[1]).slice(0, 200) : def.nombre;
+      return normaAlmacenadaDeEntrada(def.id, entry, null, "Codigo", titulo);
+    }
+  }
+
+  return null;
+}
+
+/** obtenerNorma(): obtiene una norma completa por idNorma canónico. */
+export async function obtenerNorma(idNorma: number): Promise<NormaAlmacenada | null> {
+  const cached = normasAlmacenadasCache.get(idNorma);
+  if (cached) return cached;
+  const entry = await getNorma(idNorma);
+  if (!entry) return null;
+  const tituloM = entry.xml.slice(0, 20000).match(/<TituloNorma[^>]*>([\s\S]{0,300}?)<\/TituloNorma>/);
+  const titulo = tituloM ? limpiarTexto(tituloM[1]).slice(0, 200) : `Norma ${idNorma}`;
+  return normaAlmacenadaDeEntrada(idNorma, entry, null, "Codigo", titulo);
+}
+
+/** obtenerArticulo(): obtiene un artículo específico de una norma. */
+export async function obtenerArticulo(
+  idNorma: number,
+  numeroArticulo: string,
+): Promise<{ texto: string; idParte?: string; nombreParte?: string; vigente: boolean } | null> {
+  const entry = await getNorma(idNorma);
+  if (!entry) return null;
+  const partes = extraerPartes(entry.xml);
+  const parte = partes.find((p) => {
+    const nom = p.nombre ? normNum(p.nombre) : "";
+    if (nom === numeroArticulo) return true;
+    const head = p.texto.match(/^(?:Art(?:[íi]culo|\.)\s*)?(\d{1,4}(?:\s*[-–]\s*[A-Za-z])?)/i);
+    return Boolean(head) && normNum(head![1]) === numeroArticulo;
+  });
+  if (!parte) return null;
+  return {
+    texto: parte.texto,
+    idParte: parte.idParte,
+    nombreParte: parte.nombre,
+    vigente: !entry.derogado,
+  };
+}
+
+/** obtenerVersionHistorica(): devuelve la fecha de versión y vigencia de una norma. */
+export async function obtenerVersionHistorica(idNorma: number): Promise<{
+  fechaVersion: string | null;
+  derogado: boolean;
+  vigenteEn: string | null;
+} | null> {
+  const entry = await getNorma(idNorma);
+  if (!entry) return null;
+  return {
+    fechaVersion: entry.fechaVersion || null,
+    derogado: entry.derogado,
+    vigenteEn: entry.derogado ? null : entry.fechaVersion || null,
+  };
+}
+
+/** verificarVigencia(): verifica si una norma está vigente en una fecha dada.
+ *  Si no se pasa fecha, usa la fecha de recuperación (hoy).
+ */
+export async function verificarVigencia(
+  idNorma: number,
+  fecha?: string,
+): Promise<{ vigente: boolean; fechaVersion: string | null; motivo: string }> {
+  const entry = await getNorma(idNorma);
+  if (!entry) {
+    return { vigente: false, fechaVersion: null, motivo: "norma_no_disponible" };
+  }
+  if (entry.derogado) {
+    return { vigente: false, fechaVersion: entry.fechaVersion || null, motivo: "norma_derogada" };
+  }
+  const fechaConsulta = fecha || new Date().toISOString().slice(0, 10);
+  const fv = entry.fechaVersion;
+  if (!fv) {
+    return { vigente: true, fechaVersion: null, motivo: "sin_fecha_de_version" };
+  }
+  // Si la fecha de versión es anterior o igual a la fecha de consulta, se considera vigente
+  const vigente = fv <= fechaConsulta;
+  return {
+    vigente,
+    fechaVersion: fv,
+    motivo: vigente ? "vigente" : "version_posterior_a_consulta",
+  };
+}
+
+/** buscarNormasRelacionadas(): busca normas que compartan materia o palabras clave.
+ *  Usa la semilla NORMA_IDS y filtra por coincidencia de detect patterns.
+ */
+export function buscarNormasRelacionadas(
+  palabraClave: string,
+  limite = 10,
+): Array<{ key: string; nombre: string; idNorma: number }> {
+  const re = new RegExp(palabraClave.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  const resultados: Array<{ key: string; nombre: string; idNorma: number }> = [];
+  for (const [key, def] of Object.entries(NORMA_IDS)) {
+    if (def.detect.test(palabraClave) || re.test(def.nombre)) {
+      resultados.push({ key, nombre: def.nombre, idNorma: def.id });
+      if (resultados.length >= limite) break;
+    }
+  }
+  return resultados;
+}
+
+/** obtenerNormaAlmacenada(): recupera una norma del caché de almacenamiento. */
+export function obtenerNormaAlmacenada(idNorma: number): NormaAlmacenada | null {
+  return normasAlmacenadasCache.get(idNorma) ?? null;
+}
+
+/** listarNormasAlmacenadas(): lista todas las normas en caché. */
+export function listarNormasAlmacenadas(): NormaAlmacenada[] {
+  return Array.from(normasAlmacenadasCache.values());
+}
+
 export const ATRIBUCION_BCN = "Fuente: Ley Chile - Biblioteca del Congreso Nacional de Chile (BCN), consultado el {fecha}. Textos con licencia CC BY-NC-ND 4.0.";
 
 /** Fase I.2: pie de verificación para el diagnóstico GRATUITO. Cada cita del
