@@ -39,6 +39,7 @@ const ARTICULOS_CLAVE_POR_AREA: Record<string, string[]> = {
   penal: ["1", "11", "12", "14", "15"],
   administrativo: ["6", "7"],
   constitucional: ["6", "7", "19", "20", "21"],
+  transito: ["18290", "18287", "15231"],
 };
 
 function normalizarRol(s: string): string {
