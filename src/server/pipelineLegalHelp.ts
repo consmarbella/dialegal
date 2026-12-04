@@ -8,7 +8,7 @@
 // ⑧ LLM                               (llmEngine / draft)
 // ⑨ Lint + validador                  (lintTactico / validador*)
 
-import { decidirMateria, decidirMateriaHibrida } from "./materiaDecision.js";
+import { decidirMateria, decidirMateriaHibrida, usaMateriaLegacy } from "./materiaDecision.js";
 import { expandirJergaChile } from "./jergaChile.js";
 import {
   extraerHechosTipificados,
@@ -31,10 +31,7 @@ export interface ResultadoPipelinePrevio {
  * Capas ①②③⑤⑥ antes del LLM: jerga → materia (regex+corpus) → slots → hipótesis.
  * BCN (④) y juris (⑦) se resuelven async en los handlers existentes.
  *
- * Fase I: si se pasan clientes Gemini, la materia se decide HÍBRIDA — el
- * determinista primero y, solo si se abstiene o empata, un respaldo LLM con
- * salida JSON estructurada. Sin clientes (o si el respaldo falla) queda la
- * decisión determinista pura.
+ * Modo semántico: clasificación LLM primaria; las hipótesis léxicas solo se usan en modo legacy u offline.
  */
 export async function ejecutarPipelinePrevio(
   textoCrudo: string,
@@ -45,8 +42,10 @@ export async function ejecutarPipelinePrevio(
   const resolucionMateria = clients
     ? await decidirMateriaHibrida(areaDeclarada, textoCrudo, clients)
     : decidirMateria(areaDeclarada, textoParaClasificar);
-  const hechos = extraerHechosTipificados(textoParaClasificar);
-  const hipotesis = aplicarSubsuncion(hechos);
+  // No convertir coincidencias léxicas en hipótesis jurídicas en modo semántico.
+  const legacy = usaMateriaLegacy() || !clients;
+  const hechos = extraerHechosTipificados(legacy ? textoParaClasificar : "");
+  const hipotesis = legacy ? aplicarSubsuncion(hechos) : [];
   const bloqueSubsuncion = bloquePromptSubsuncion(hipotesis, hechos);
   return { textoParaClasificar, resolucionMateria, hechos, hipotesis, bloqueSubsuncion };
 }
