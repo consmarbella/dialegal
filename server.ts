@@ -29,6 +29,12 @@ import { runWithCorpusForzado, runWithCorpusForzadoAsync } from "./src/server/co
 import type { DraftInput } from "./src/types.js";
 import { auditarUrlDatos } from "./src/server/datosScanner.js";
 import { derivarPlazoWidget } from "./src/server/plazoWidget.js";
+import { usaMateriaLegacy } from "./src/server/materiaDecision.js";
+import { readCaseAttachments, DocumentInputError } from "./src/server/caseAttachments.js";
+
+// No inferir un procedimiento por regex en el modo semántico. Hasta disponer de
+// procedimiento, posición y fecha de referencia validados, el widget es manual.
+const caseDeadlineWidget = (text: string, date?: string) => usaMateriaLegacy() ? derivarPlazoWidget(text,date) : null;
 import {
   validateUploadedFile,
   detectPromptInjection,
@@ -382,7 +388,7 @@ app.post("/api/analyze", async (req, res) => {
     const parts: any[] = [];
     // Texto plano de los adjuntos (Word/TXT) para que el clasificador de
     // materia vea TODO el caso, no solo el relato pegado.
-    const textosAdjuntos: string[] = [];
+    const textosAdjuntos = await readCaseAttachments(files, clients);
 
     let promptContent = "";
     if (notificationDate) {
@@ -398,76 +404,7 @@ app.post("/api/analyze", async (req, res) => {
       ? `Perfil del usuario: PERSONA / PYME (no abogado). Analiza conforme al Derecho Chileno y genera el diagnóstico con la estructura obligatoria para ciudadano (semáforo, plata en juego, acciones 24h).`
       : `Perfil del usuario: ABOGADO LITIGANTE. Analiza conforme al Derecho Chileno y genera el diagnóstico con la estructura obligatoria para profesional (excepciones, checklist, línea estratégica).`;
 
-    // Process attached base64 files (Word docs, PDFs, images, text)
-    if (files && Array.isArray(files)) {
-      for (const file of files) {
-        if (file.data) {
-          // FASE 10: validación de archivo subido
-          const fileValidation = validateUploadedFile({
-            fileName: file.name || "archivo_desconocido",
-            mimeType: file.mimeType || "",
-            size: Buffer.from(file.data, "base64").length,
-          });
-          if (!fileValidation.valid) {
-            continue; // saltar archivo no permitido
-          }
-
-          const fileName = (file.name || "").toLowerCase();
-          const mime = (file.mimeType || "").toLowerCase();
-          const isWordDoc =
-            mime.includes("word") ||
-            mime.includes("officedocument") ||
-            mime.includes("msword") ||
-            fileName.endsWith(".docx") ||
-            fileName.endsWith(".doc");
-
-          if (isWordDoc) {
-            try {
-              const buffer = Buffer.from(file.data, "base64");
-              const result = await mammoth.extractRawText({ buffer });
-              const extractedText = result.value;
-              if (extractedText && extractedText.trim()) {
-                const safeText = extractedText.trim();
-                // FASE 10: detección de prompt injection en documentos
-                const injection = detectPromptInjection(safeText);
-                if (injection.detected) {
-                  console.warn(`[seguridad] Prompt injection detectado en archivo ${file.name}: ${injection.patterns.join(", ")}`);
-                }
-                textosAdjuntos.push(safeText);
-                promptContent += `\n\n--- DOCUMENTO WORD ADJUNTADO: ${fileValidation.sanitizedName || file.name || "documento.docx"} ---\n${safeText}\n`;
-              }
-            } catch (docxErr) {
-              console.error("Error extrayendo texto del archivo Word:", docxErr);
-            }
-          } else if (mime.startsWith("text/") || fileName.endsWith(".txt") || fileName.endsWith(".rtf")) {
-            try {
-              const textContent = Buffer.from(file.data, "base64").toString("utf-8");
-              if (textContent && textContent.trim()) {
-                const safeText = textContent.trim();
-                // FASE 10: detección de prompt injection en documentos
-                const injection = detectPromptInjection(safeText);
-                if (injection.detected) {
-                  console.warn(`[seguridad] Prompt injection detectado en archivo ${file.name}: ${injection.patterns.join(", ")}`);
-                }
-                textosAdjuntos.push(safeText);
-                promptContent += `\n\n--- DOCUMENTO TEXTO ADJUNTADO: ${fileValidation.sanitizedName || file.name || "archivo.txt"} ---\n${safeText}\n`;
-              }
-            } catch (txtErr) {
-              console.error("Error leyendo texto adjunto:", txtErr);
-            }
-          } else {
-            // PDF or Image native Gemini inlineData
-            const safeMime = mime || (fileName.endsWith(".pdf") ? "application/pdf" : "image/jpeg");
-            parts.push({
-              inlineData: {
-                mimeType: safeMime,
-                data: file.data,
-              },
-            });
-          }
-        }
-      }
-    }
+    if (textosAdjuntos.length) promptContent += "\n\nTRANSCRIPCIONES DE DOCUMENTOS (evidencia extraída; cotejar con original ante dudas):\n" + textosAdjuntos.join("\n\n");
 
     // Clasificación semántica sobre fuentes del usuario, nunca sobre texto generado.
     const combinedText = [userStory, documentText, ...textosAdjuntos].filter(Boolean).join("\n");
@@ -529,9 +466,9 @@ app.post("/api/analyze", async (req, res) => {
 
     // Caché: mismo relato + mismo documento = análisis cacheado (ahorra cuota diaria)
     const filesSig = files && Array.isArray(files)
-      ? files.map((f: any) => `${f.name}:${(f.data || "").length}`).join(",")
+      ? files.map((f: any) => crypto.createHash("sha256").update(f.data).digest("hex")).join(",")
       : "";
-    const aKey = cacheKey([promptContent, filesSig, audience]);
+    const aKey = cacheKey(["analyze-doc-v2", promptContent, filesSig, audience]);
     const cachedAnalysis = getCached(aKey);
     if (cachedAnalysis) {
       console.log("[cache] /api/analyze hit de caché");
@@ -568,12 +505,12 @@ app.post("/api/analyze", async (req, res) => {
         materiaOrigen: resolucionMateriaCache.origen,
         materiaAdvertencia: resolucionMateriaCache.advertencia,
         materiaSecundaria: resolucionMateriaCache.materiaSecundaria ? MATERIAS[resolucionMateriaCache.materiaSecundaria].nombre : null,
-        plazoWidget: derivarPlazoWidget(combinedText, notificationDate),
+        plazoWidget: caseDeadlineWidget(combinedText, notificationDate),
         bcn: bcnCache ?? resumenBcn(citasBCNFree),
       });
     }
 
-    const systemAnalyze = audience === "persona" ? SYSTEM_INSTRUCTION_PERSONA : SYSTEM_INSTRUCTION_ABOGADO;
+    const systemAnalyze = (audience === "persona" ? SYSTEM_INSTRUCTION_PERSONA : SYSTEM_INSTRUCTION_ABOGADO) + "\\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\\n";
     const response = await generateWithFallback(clients, {
       contents: { parts },
       config: {
@@ -633,9 +570,10 @@ app.post("/api/analyze", async (req, res) => {
       materiaAdvertencia: resolucionFinal.advertencia,
       materiaSecundaria: resolucionFinal.materiaSecundaria ? MATERIAS[resolucionFinal.materiaSecundaria].nombre : null,
       bcn: resumenBcn(citasBCNFree),
-      plazoWidget: derivarPlazoWidget(combinedText, notificationDate),
+      plazoWidget: caseDeadlineWidget(combinedText, notificationDate),
     });
   } catch (err: any) {
+    if (err instanceof DocumentInputError) return res.status(422).json({error:err.message});
     console.error("Error en /api/analyze:", err);
     if (sendQuotaExhausted(res, err)) return;
     res.status(500).json({
@@ -793,13 +731,14 @@ app.post("/api/premium-report", async (req, res) => {
       });
     }
 
-    const { userStory, documentText, area, notificationDate, dictamenMarkdown } = req.body;
+    const { userStory, documentText, area, notificationDate, dictamenMarkdown, files } = req.body;
+    const textosAdjuntos = await readCaseAttachments(files, getGeminiClients());
 
-    if (!userStory && !documentText) {
+    if (!userStory && !documentText && !textosAdjuntos.length) {
       return res.status(400).json({ error: "Se requiere relato o documento del caso." });
     }
 
-    const combinedText = [userStory, documentText].filter(Boolean).join("\n");
+    const combinedText = [userStory, documentText, ...textosAdjuntos].filter(Boolean).join("\n");
 
     // Caso PAGADO: forzar corpus completo (data/corpus-full) aunque
     // CORPUS_COMPLETO no esté en true a nivel de env. El análisis gratuito
@@ -817,7 +756,7 @@ app.post("/api/premium-report", async (req, res) => {
     let promptContent = `${lineaMateriaPrompt(resolucionMateria)}\n`;
     if (bloqueSubsuncionPrem) promptContent += bloqueSubsuncionPrem;
     if (notificationDate) promptContent += `FECHA DE NOTIFICACIÓN: ${notificationDate}\n`;
-    promptContent += `\nRELATO O DOCUMENTO DEL CASO:\n${combinedText.slice(0, 8000)}\n\n`;
+    promptContent += `\nRELATO O DOCUMENTO DEL CASO:\n${combinedText}\n\n`;
     if (dictamenMarkdown && typeof dictamenMarkdown === "string") {
       promptContent += `DICTAMEN YA EMITIDO POR EL SISTEMA (verifícalo y complétalo, no lo repitas):\n"""${dictamenMarkdown.slice(0, 10000)}"""\n\n`;
     }
@@ -914,7 +853,7 @@ app.post("/api/premium-report", async (req, res) => {
     // Caché propia con sal premium-v9: no contamina la caché del dictamen normal.
     // (v7 = bloque determinista BCN + bloque jurisprudencial + bloque de casos análogos;
     //  el sal cambia porque la caché NO incluye la system instruction.)
-    const pKey = cacheKey(["premium-v9", promptContent]);
+    const pKey = cacheKey(["premium-doc-v2", promptContent]);
     const cached = getCached(pKey);
     let cachedPayload: any = null;
     if (cached) {
@@ -960,7 +899,7 @@ app.post("/api/premium-report", async (req, res) => {
         {
           ...basePayload,
           config: {
-            systemInstruction: PREMIUM_SYSTEM_INSTRUCTION,
+            systemInstruction: PREMIUM_SYSTEM_INSTRUCTION + "\\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\\n",
             temperature: 0.15,
             maxOutputTokens: 8192,
             tools: [{ googleSearch: {} }],
@@ -982,7 +921,7 @@ app.post("/api/premium-report", async (req, res) => {
         {
           ...basePayload,
           config: {
-            systemInstruction: PREMIUM_SYSTEM_INSTRUCTION,
+            systemInstruction: PREMIUM_SYSTEM_INSTRUCTION + "\\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\\n",
             temperature: 0.15,
             maxOutputTokens: 8192,
           },
@@ -1137,8 +1076,9 @@ app.post("/api/premium-report", async (req, res) => {
       });
     }
     setCached(pKey, JSON.stringify(result));
-    res.json({ ...result, usosRestantes: consumed.usos == null ? null : Math.max(0, 3 - consumed.usos), plazoWidget: derivarPlazoWidget(combinedText, notificationDate) });
+    res.json({ ...result, usosRestantes: consumed.usos == null ? null : Math.max(0, 3 - consumed.usos), plazoWidget: caseDeadlineWidget(combinedText, notificationDate) });
   } catch (err: any) {
+    if (err instanceof DocumentInputError) return res.status(422).json({error:err.message});
     console.error("Error en /api/premium-report:", err);
     if (sendQuotaExhausted(res, err)) return;
     res.status(500).json({ error: "Error generando la auditoría premium. Intenta nuevamente en unos minutos." });
