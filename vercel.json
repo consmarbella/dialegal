@@ -10,6 +10,8 @@
     }
   },
   "rewrites": [
+    { "source": "/personas", "destination": "/personas.html" },
+    { "source": "/abogados", "destination": "/abogados.html" },
     { "source": "/datos", "destination": "/datos.html" },
     { "source": "/prescripcion-multas-tag", "destination": "/prescripcion-multas-tag.html" },
     { "source": "/(.*)", "destination": "/api/index" }
