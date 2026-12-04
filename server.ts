@@ -469,10 +469,7 @@ app.post("/api/analyze", async (req, res) => {
       }
     }
 
-    // Fase D.2 + Fase I: la plataforma decide la materia con el texto del caso
-    // (relato + documento + adjuntos de texto), HÍBRIDA: determinista primero
-    // (señales + contexto por oración + corpus) y respaldo LLM solo si duda.
-    // El área declarada solo respalda o desempata; la discrepancia se anota.
+    // Clasificación semántica sobre fuentes del usuario, nunca sobre texto generado.
     const combinedText = [userStory, documentText, ...textosAdjuntos].filter(Boolean).join("\n");
     const resolucionMateria = await decidirMateriaHibrida(area, combinedText, getGeminiClients());
     const materia = resolucionMateria.slug ? MATERIAS[resolucionMateria.slug].nombre : null;
@@ -587,13 +584,7 @@ app.post("/api/analyze", async (req, res) => {
 
     const analysis = response.text || "No se pudo generar el análisis legal. Por favor intenta nuevamente.";
 
-    // Fase I — fin de la circularidad: la materia final YA se decidió con el
-    // texto del caso ANTES de generar el análisis. Re-clasificar el texto
-    // GENERADO por el modelo era la raíz de las secundarias fantasma: el
-    // análisis de un caso civil cita "cláusula penal"/"prescripción" y
-    // re-disparaba Penal/Tránsito que el relato nunca mencionó. Solo se
-    // re-deriva si la decisión previa fue indeterminada (casos PDF-only
-    // donde el relato llegó por adjunto y aparece en el texto generado).
+    // No reclasificar a partir del análisis generado: no es una fuente de hechos.
     const resolucionFinal = resolucionMateria; // Nunca usar conclusiones generadas como evidencia de clasificación.
     const materiaFinal = resolucionFinal.slug ? MATERIAS[resolucionFinal.slug].nombre : null;
 
@@ -618,7 +609,7 @@ app.post("/api/analyze", async (req, res) => {
       console.warn(`[analyze][bcn] verificación del análisis falló: ${String(bcn2Err?.message || bcn2Err).slice(0, 150)}`);
     }
     const pieBCN = pieVerificacionBCN(citasBCNFree, bcnDegradadoFree);
-    const analysisFinal = `${bcnDegradadoFree ? "**[VERIFICACIÓN INCOMPLETA]** No se pudo completar el contraste con BCN; las conclusiones requieren revisión jurídica.\\n\\n".replace(/\\\\n/g, "\\n") : ""}${analysis}${pieBCN ? `\n\n${pieBCN}` : ""}`;
+    const analysisFinal = `${bcnDegradadoFree ? "**[VERIFICACIÓN INCOMPLETA]** No se pudo completar el contraste con BCN; las conclusiones requieren revisión jurídica.\n\n" : ""}${analysis}${pieBCN ? `\n\n${pieBCN}` : ""}`;
 
     // FASE 10: registro de acceso (sin datos confidenciales)
     const ipStr = typeof analyzeIp === "string" ? analyzeIp : Array.isArray(analyzeIp) ? analyzeIp[0] : String(analyzeIp);
