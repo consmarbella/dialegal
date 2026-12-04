@@ -116,15 +116,31 @@ export interface TerminoAmbiguo {
 export const TERMINOS_AMBIGUOS: TerminoAmbiguo[] = [
   {
     nombre: "multa",
-    re: /\bmult(?:a|as|o|aron|ando)\b/g,
+    // Fase I.4 (batería de paráfrasis): el término cubre también los sinónimos
+    // reales que usan clientes y documentos — "penalización", "castigo"
+    // (coloquial) y "sanción pecuniaria" (formal). Sin esto, una demanda que
+    // nunca dice "multa" (A005-formal: "sanción pecuniaria de 1500 UF") caía
+    // en indeterminada. Los vecinos siguen decidiendo la materia.
+    re: /\bmult(?:a|as|o|aron|ando)\b|\bpenaliz\w*\b|\bcastig\w*\b|\bsancion pecuniaria\b/g,
     peso: 2,
     vecinos: {
-      civil: ["clausul", "contractual", "convencional", "contrat", "atras", "uf", "obra", "mora", "garanti", "incumpl", "obligac", "suma alzada", "penal por"],
+      // Fase I.4: "atras"/"mora" removidos como vecinos civiles — el atraso es
+      // materia-agnóstico (atraso en alimentos=familia, en cotizaciones=laboral,
+      // en entrega de obra=civil) y fabricó el falso civil de T2-ruido ("multa
+      // por cada mes de atraso... de mi hijo" → civil). Lo civil ahora lo dicen
+      // clausul/contractual/UF/entrega/suma alzada, no el atraso pelado.
+      civil: ["clausul", "contractual", "convencional", "contrat", "conveni", "uf", "obra", "entrega", "suma alzada", "incumpl", "obligac", "penal por", "garanti", "demora en la"],
       transito: ["transit", "jpl", "polic", "licenc", "tag", "permiso de circulac", "circulac", "ebried", "alcohol", "veh[ií]cul", "autom[oó]vil", "automov", "conduc", "infracc", "peaje", "autopista", "velocidad", "pase diari", "conductor", "estacion"],
       laboral: ["previsional", "afp", "cotiz", "inspecci[oó]n del trabajo", "inspeccion del trabajo", "trabaj", "remuner", "sueld", "faena", "empleador"],
       administrativo: ["municipal", "alcald", "ordenanz", "sumario", "patente", "contralor", "decret", "clausura", "servicio p[uú]blico", "servicio public"],
+      // Fase I.4: multa por atraso en alimentos/manutención = familia (Ley
+      // 14.908: apremios y multas por incumplimiento del deber alimentario).
+      familia: ["alimento", "manutencion", "pension", "hij", "menor", "comparendo", "audiencia de familia"],
+      // "castigo" en contexto penal (castigo físico/golpes) para no dejar el
+      // sinónimo coloquial cojo del lado penal.
+      penal: ["carcel", "delit", "conden", "fisic", "golpe", "maltrat", "apoca"],
     },
-    nota: "multa sin contexto: puede ser cláusula penal (civil), multa de tránsito (JPL), previsional (laboral) o municipal (administrativo)",
+    nota: "multa sin contexto: puede ser cláusula penal (civil), multa de tránsito (JPL), previsional (laboral), municipal (administrativo) o por alimentos (familia)",
   },
   {
     nombre: "conducir/conductor",
@@ -140,7 +156,7 @@ export const TERMINOS_AMBIGUOS: TerminoAmbiguo[] = [
     re: /\bpena(?:l|les)?\b/g,
     peso: 2,
     vecinos: {
-      civil: ["clausul", "contractual", "convencional", "mult", "uf", "obligac", "contrat", "atras"],
+      civil: ["clausul", "contractual", "convencional", "mult", "uf", "obligac", "contrat", "entrega", "conveni"],
       penal: ["c[aá]rcel", "carcel", "presid", "reclus", "delit", "conden", "crimen", "fiscal", "imput", "querell", "prisi[oó]n", "prision"],
     },
     nota: "pena/penal sin contexto: 'cláusula penal' es civil, 'pena de cárcel' es penal",
@@ -322,10 +338,12 @@ export const MATERIAS: Record<SlugMateria, MateriaConfig> = {
       // "desped\\w*" agrega participio/despedir/despedirse (verificado contra
       // data/corpus-full: 12/12 formas observadas cubiertas).
       s("despido", "despid\\w*|desped\\w*|finiquito|autodespido", 3),
+      // Fase I.4: la fórmula legal de la primacía de la realidad, textual.
+      s("subordinación y dependencia", "subordinaci[oó]n y dependencia|subordinacion y dependencia", 3),
       s("tutela laboral", "tutela laboral|ley karin|acoso laboral|hostigamiento", 3),
       s("cotizaciones/CT", "cotizaciones|imposiciones previsionales|mora previsional|ley\\s*bustos|codigo del trabajo|art. 161|articulo 161|art. 162|articulo 162|inspeccion del trabajo|direcci[o]?n del trabajo", 2),
       s("juzgado laboral", "juzgado de letras del trabajo|juzgado del trabajo|s\\.?j\\.?l\\b", 2),
-      s("otros laboral", "trabajador|empleador|remuneraci[o]?n|horas extra|feriado laboral|a[nf]os de servicio|fuero maternal|fuero paternal|sindicato|negociaci[o]?n colectiva|huelga|cesant[i]?a|afc\\b|seguro de cesant[i]?a", 1),
+      s("otros laboral", "trabajador|empleador|remuneraci[o]?n|horas extra|feriado laboral|a[nf]os de servicio|fuero maternal|fuero paternal|sindicato|negociaci[o]?n colectiva|huelga|cesant[i]?a|afc\\b|seguro de cesant[i]?a|emplead\\w*", 1),
     ],
     contexto: [
       c("despido+injustificado", ["despid|desped", "injustific"], 4, 3),
@@ -346,6 +364,15 @@ export const MATERIAS: Record<SlugMateria, MateriaConfig> = {
       c("empleador+trabajador", ["empleador", "trabajador"], 8, 2),
       c("huelga+sindicato", ["huelga", "sindicato"], 6, 3),
       c("fuero+maternal", ["fuero", "maternal"], 4, 3),
+      // Fase I.4 (batería de paráfrasis, A001-subordinación): la subordinación
+      // relatada con vocabulario natural ("un superior que me dice qué
+      // programar", "evaluaciones de desempeño", "lunes a viernes en la
+      // oficina") no decía nada laboral y caía en indeterminada. Estas reglas
+      // capturan los INDICADORES de la prueba de subordinación y dependencia
+      // (instrucciones + horario/lugar + evaluación), no strings de un caso.
+      c("jefe+instrucciones", ["jefe|superior|supervisor|jefatura", "dice|diciendo|instruccion|tarea|tareas|orden|ordenes|indicacion|manda|mandaba|daba"], 10, 3),
+      c("horario+oficina", ["horario|lunes|viernes|jornada|turno", "oficina|empresa|faena|trabaj"], 12, 2),
+      c("evaluacion+desempeno", ["evalua|califica", "desempen|rendimiento|trimestral|trimestre|periodic"], 10, 2),
     ],
     anclas: [
       a("audiencia preparatoria", "audiencia preparatoria"),
@@ -371,7 +398,7 @@ export const MATERIAS: Record<SlugMateria, MateriaConfig> = {
       // Fase I: "nulidad" sola migró a TERMINOS_AMBIGUOS ("nulidad del despido"
       // es laboral; "nulidad del contrato/acto" es civil).
       s("obligaciones/CC", "codigo civil|art. 1543|articulo 1543|art. 2314|articulo 2314|incumplimiento|resoluci[o]?n del contrato|usurpaci[o]?n|prescripci[o]?n (adquisitiva|extintiva)", 2),
-      s("otros civil", "demanda|perjuicios|da[nf]os y perjuicios|indemnizaci[o]?n|contrato|arrendamiento|arriendo|pagar[eé]|cheque|t[ií]tulo ejecutivo|cobro|ejecutivo|fianza|hipoteca|usufructo|servidumbre|comunidad|partici[o]?n", 1),
+      s("otros civil", "demanda|perjuicios|da[nf]os y perjuicios|indemnizaci[o]?n|contrato|convenio|arrendamiento|arriendo|pagar[eé]|cheque|t[ií]tulo ejecutivo|cobro|ejecutivo|embarg\\w*|fianza|hipoteca|usufructo|servidumbre|comunidad|partici[o]?n", 1),
     ],
     contexto: [
       c("demanda+civil", ["demanda", "civil"], 4, 3),
@@ -384,7 +411,16 @@ export const MATERIAS: Record<SlugMateria, MateriaConfig> = {
       c("prescripcion+adquisitiva", ["prescripcion", "adquisitiva"], 4, 3),
       c("medida+precautoria", ["medida", "precautoria"], 4, 3),
       c("notificacion+demanda", ["notificacion", "demanda"], 5, 2),
-      c("cobro+deuda", ["cobro", "deuda"], 6, 2),
+      // Fase I.4: "cobr" por "cobro" — el átomo prefijo cubre cobrando/cobrar/
+      // cobró/cobran ("me está cobrando una deuda" no disparaba la regla).
+      c("cobro+deuda", ["cobr", "deuda"], 6, 2),
+      // Fase I.4 (paráfrasis A007): deuda de consumo con tarjeta = cobro civil.
+      c("deuda+tarjeta", ["deuda", "tarjeta"], 8, 2),
+      // Fase I.4 (paráfrasis PAGARE): pagaré en cuotas = cobro ejecutivo civil.
+      c("pagare+cuota", ["pagare", "cuota"], 14, 3),
+      // Fase I.4 (paráfrasis PAGARE): "que me vengan a embargar las cosas" —
+      // embargo relatado en lenguaje natural, cerca de cobro/deuda/juicio.
+      c("embargo+cobro", ["embarg", "cobr|deuda|bienes|juici|pago|pidi|quieren|cosa|banco"], 10, 2),
       c("hipoteca+banco", ["hipoteca", "banco"], 6, 3),
       c("embargo+casa", ["embargo", "casa"], 6, 3),
       c("deuda+casa", ["deuda", "casa"], 6, 3),
@@ -407,7 +443,7 @@ export const MATERIAS: Record<SlugMateria, MateriaConfig> = {
     slug: "familia",
     nombre: "Familia",
     senales: [
-      s("alimentos/tuición", "alimentos|pensi[o]?n alimenticia|tuici[o]?n|cuidado personal|r[eé]gimen de visitas|relaci[o]?n directa y regular", 3),
+      s("alimentos/tuición", "alimentos|manutenci[o]?n|pensi[o]?n alimenticia|tuici[o]?n|cuidado personal|r[eé]gimen de visitas|relaci[o]?n directa y regular", 3),
       s("juzgado de familia", "juzgado de familia|s\\.?j\\.?f\\.?|tribunal de familia", 3),
       s("otros familia", "divorcio|separaci[o]?n|violencia intrafamiliar|medida de protecci[o]?n|filaci[o]?n|adopci[o]?n|tutela\\b|curadur[ií]a|ley 19.968|ley 14.908|registro civil", 1),
     ],
@@ -416,6 +452,9 @@ export const MATERIAS: Record<SlugMateria, MateriaConfig> = {
       // "hij" cubre hijo/hija/hijos/hijas.
       c("alimentos+hijo", ["alimento", "hij"], 6, 3),
       c("pension+hijo", ["pension", "hij"], 6, 3),
+      // Fase I.4 (paráfrasis coloquial): "pasarle la manutención a mi cabro"
+      // — el sinónimo popular de la pensión de alimentos.
+      c("manutencion+hijo", ["manutencion", "hij"], 8, 3),
       c("cuidado+personal", ["cuidado", "personal"], 4, 3),
       c("relacion+directa+regular", ["relacion", "directa", "regular"], 8, 3),
       c("juzgado+familia", ["juzgado", "familia"], 4, 3),

@@ -1,34 +1,85 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { PROCEDURAL_PRESETS } from '../data/chileanLegalData';
 import { calculateChileanDeadline, formatDateChile } from '../utils/deadlineCalculator';
-import { Calculator, Calendar, AlertTriangle, Lock, ShieldAlert, CreditCard } from 'lucide-react';
+import { Calculator, Calendar, AlertTriangle, Lock, ShieldAlert, CreditCard, Info } from 'lucide-react';
+
+interface PlazoWidgetProp {
+  tipo: 'tramite' | 'sin_plazo' | 'prescripcion';
+  tramiteId?: string;
+  etiqueta?: string;
+  motivo?: string;
+  fechaNotificacion?: string;
+}
 
 interface DeadlineCalculatorProps {
   isUnlocked?: boolean;
   onOpenPayment?: () => void;
+  /** Fase I.4: estado de plazos derivado del CASO por el servidor. */
+  plazoWidget?: PlazoWidgetProp | null;
+  notificationDate?: string;
 }
 
+/**
+ * Fase I.4 — estados de plazos (decisión del dueño):
+ *   A (tramite): el caso tiene plazo fatal REAL para la posición del usuario
+ *      → el trámite queda seleccionado y el countdown corre.
+ *   B (sin_plazo): demandante / sin emplazamiento → SIN countdown: la nota
+ *      honesta reemplaza la cuenta. No se fabrica urgencia.
+ *   C (prescripcion): el límite es de prescripción → nota de LÍMITE, sin
+ *      countdown de trámite.
+ *   D (null / sin selección): selección manual. Nada auto-seleccionado.
+ */
 export const DeadlineCalculatorComponent: React.FC<DeadlineCalculatorProps> = ({
   isUnlocked = false,
   onOpenPayment,
+  plazoWidget = null,
+  notificationDate,
 }) => {
-  const [selectedPresetId, setSelectedPresetId] = useState<string>(PROCEDURAL_PRESETS[0].id);
-  const [startDateStr, setStartDateStr] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(
+    plazoWidget?.tipo === 'tramite' && plazoWidget.tramiteId ? plazoWidget.tramiteId : null
+  );
+  const [startDateStr, setStartDateStr] = useState<string>(
+    plazoWidget?.fechaNotificacion || notificationDate || new Date().toISOString().split('T')[0]
+  );
   const [customDays, setCustomDays] = useState<number>(18);
   const [customType, setCustomType] = useState<'habiles_cpc' | 'habiles_laboral' | 'corridos'>('habiles_cpc');
   const [isCustom, setIsCustom] = useState<boolean>(false);
 
-  const activePreset = PROCEDURAL_PRESETS.find((p) => p.id === selectedPresetId) || PROCEDURAL_PRESETS[0];
+  // Fase I.4: cuando llega un caso nuevo (plazoWidget cambia), el widget se
+  // re-sincroniza con el estado REAL del caso — nunca con un default fijo.
+  useEffect(() => {
+    if (plazoWidget?.tipo === 'tramite' && plazoWidget.tramiteId) {
+      setSelectedPresetId(plazoWidget.tramiteId);
+      setIsCustom(false);
+      if (plazoWidget.fechaNotificacion) setStartDateStr(plazoWidget.fechaNotificacion);
+    } else {
+      // B / C / D: sin auto-selección. Sin countdown hasta que el usuario
+      // elija un trámite con conocimiento de causa.
+      setSelectedPresetId(null);
+      setIsCustom(false);
+    }
+    if (plazoWidget?.fechaNotificacion) setStartDateStr(plazoWidget.fechaNotificacion);
+    else if (notificationDate) setStartDateStr(notificationDate);
+  }, [plazoWidget, notificationDate]);
 
-  const daysNumber = isCustom ? customDays : activePreset.days;
-  const deadlineType = isCustom ? customType : activePreset.type;
+  const activePreset = selectedPresetId
+    ? PROCEDURAL_PRESETS.find((p) => p.id === selectedPresetId) || null
+    : null;
 
-  const result = calculateChileanDeadline(startDateStr, daysNumber, deadlineType);
-  const targetDateFormatted = formatDateChile(new Date(result.targetDate + 'T00:00:00'));
+  const daysNumber = isCustom ? customDays : activePreset?.days;
+  const deadlineType = isCustom ? customType : activePreset?.type;
+
+  // Sin trámite seleccionado (estados B/C/D sin elección manual): no hay
+  // resultado que mostrar — mostrar la nota honesta del estado.
+  const hayCalculo = (isCustom || !!activePreset) && daysNumber !== undefined && !!deadlineType;
+  const result = hayCalculo ? calculateChileanDeadline(startDateStr, daysNumber!, deadlineType!) : null;
+  const targetDateFormatted = result ? formatDateChile(new Date(result.targetDate + 'T00:00:00')) : '';
+
+  const tramiteSugerido = plazoWidget?.tipo === 'tramite';
 
   return (
     <div className="space-y-6">
-      
+
       {/* Title & Introduction */}
       <div className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -69,14 +120,33 @@ export const DeadlineCalculatorComponent: React.FC<DeadlineCalculatorProps> = ({
         </div>
       )}
 
+      {/* Fase I.4 — nota de estado del caso (A/B/C): lo que el diagnóstico
+          detectó para TU caso, dicho honestamente. */}
+      {plazoWidget && plazoWidget.tipo !== 'tramite' && (
+        <div className={`p-4 rounded-lg border space-y-1.5 ${plazoWidget.tipo === 'sin_plazo' ? 'bg-emerald-50 border-emerald-200' : 'bg-blue-50 border-blue-200'}`}>
+          <div className={`flex items-center gap-2 font-bold text-sm ${plazoWidget.tipo === 'sin_plazo' ? 'text-emerald-900' : 'text-blue-900'}`}>
+            <Info className="w-4 h-4 shrink-0" />
+            {plazoWidget.tipo === 'sin_plazo' ? 'Sin plazo fatal para tu posición' : 'Límite de prescripción (no es un plazo para actuar hoy)'}
+          </div>
+          <p className={`text-xs leading-relaxed ${plazoWidget.tipo === 'sin_plazo' ? 'text-emerald-950/90' : 'text-blue-950/90'}`}>
+            {plazoWidget.motivo}
+          </p>
+        </div>
+      )}
+
       <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 relative ${!isUnlocked ? 'filter blur-[3px] opacity-40 pointer-events-none select-none' : ''}`}>
-        
+
         {/* Left Column: Input Form & Presets */}
         <div className="lg:col-span-1 bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-5">
-          
+
           <div>
             <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
               1. Selecciona Trámite / Plazo Frecuente
+              {tramiteSugerido && (
+                <span className="ml-2 normal-case tracking-normal text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-1.5 py-0.5">
+                  Sugerido según tu caso
+                </span>
+              )}
             </label>
             <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
               {PROCEDURAL_PRESETS.map((preset) => (
@@ -90,7 +160,7 @@ export const DeadlineCalculatorComponent: React.FC<DeadlineCalculatorProps> = ({
                   className={`w-full text-left p-2.5 rounded border text-xs transition-all ${
                     !isCustom && selectedPresetId === preset.id
                       ? 'bg-blue-600 border-blue-600 text-white font-semibold shadow-sm'
-                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                      : 'bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                   }`}
                 >
                   <p className="font-semibold">{preset.name}</p>
@@ -163,10 +233,28 @@ export const DeadlineCalculatorComponent: React.FC<DeadlineCalculatorProps> = ({
 
         {/* Right Columns: Results Card & Legal Breakdown */}
         <div className="lg:col-span-2 space-y-6">
-          
-          {/* Result Banner */}
+
+          {/* Fase I.4 — sin trámite seleccionado: panel honesto, SIN countdown. */
+          !hayCalculo || !result || !activePreset ? (
+            <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-3 text-slate-900">
+              <div className="flex items-center gap-2">
+                <Info className="w-5 h-5 text-slate-500" />
+                <h3 className="text-base font-bold text-slate-900">Calcula un plazo solo cuando exista</h3>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {!selectedPresetId && !isCustom
+                  ? 'Ningún trámite está seleccionado: esta calculadora no asume que tienes un plazo corriendo. Si tu caso tiene una notificación con plazo fatal, elige el trámite correspondiente en la lista; si no lo sabes, revisa la sección "Semáforo de urgencia" del informe.'
+                  : 'Configura el plazo personalizado para ver el cálculo.'}
+              </p>
+              {plazoWidget?.tipo === 'tramite' && plazoWidget.etiqueta && (
+                <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                  {plazoWidget.etiqueta}
+                </p>
+              )}
+            </div>
+          ) : (
           <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm space-y-6 text-slate-900">
-            
+
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
                 <span className="text-xs uppercase tracking-wider text-slate-500 font-semibold">
@@ -259,6 +347,7 @@ export const DeadlineCalculatorComponent: React.FC<DeadlineCalculatorProps> = ({
             )}
 
           </div>
+          )}
 
         </div>
 
@@ -267,4 +356,3 @@ export const DeadlineCalculatorComponent: React.FC<DeadlineCalculatorProps> = ({
     </div>
   );
 };
-
