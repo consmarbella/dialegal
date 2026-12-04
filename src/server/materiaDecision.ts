@@ -1,27 +1,10 @@
-// materiaDecision.ts — orquestador de la decisión de materia (Fase D.2/D.3 + Fase I).
-//
-// Une las dos capas deterministas:
-//   1. clasificarMateria (materias.ts): átomos + ventana + negación + anclas
-//      + términos ambiguos desambiguados por ORACIÓN (Fase I).
-//   2. soporteCorpusMaterias (materiaCorpus.ts): BM25 normalizado por materia
-//      sobre data/corpus-full/<slug>.json, solo para los candidatos.
-// y las fusiona en resolverMateria. El corpus SOLO actúa cuando las señales
-// se abstienen o empatan: nunca infla la confianza de una decisión ya tomada.
-//
-// Fase I añade decidirMateriaHibrida: si el determinista se abstiene o empata,
-// una llamada LLM con salida JSON estructurada clasifica el relato (capa de
-// respaldo, nunca primera opción). Los flujos server-side (/api/analyze,
-// premium, draft) usan la híbrida cuando tienen clientes Gemini.
-//
-// Server-only: los corpus se leen con fs (2-6 MB por área, cacheados por
-// proceso). Los flujos que clasifican materia deben llamar a decidirMateria
-// (sync, sin red) o decidirMateriaHibrida (async, con respaldo LLM), nunca
-// resolverMateria a pelo.
+// Decisión semántica primaria. El clasificador léxico queda disponible para evaluación y rollback explícito.
 
 import { clasificarMateria, resolverMateria, MATERIAS, normalizarAreaDeclarada, type SlugMateria, type ResolucionMateria } from "../../materias.js";
 import { soporteCorpusMaterias } from "./materiaCorpus.js";
 import { expandirJergaChile } from "./jergaChile.js";
 import { decidirMateriaLLM } from "./materiaLLM.js";
+import { resolverMateriaSemantica } from "./materiaPolicy.js";
 
 const TODAS: SlugMateria[] = [
   "civil", "laboral", "familia", "penal", "administrativo", "constitucional", "transito",
@@ -45,14 +28,7 @@ export function decidirMateria(
 /** Confianza mínima del respaldo LLM para aceptar su clasificación. */
 const CONFIANZA_LLM_MIN = 0.6;
 
-/**
- * Fase I: decisión híbrida. El determinista decide; SOLO cuando se abstiene
- * (indeterminada) o su advertencia es de duda (materia_ambigua / materia_
- * sugerida) se consulta al LLM de respaldo con salida JSON estructurada.
- * Si el respaldo falla o no alcanza la confianza mínima, se mantiene la
- * decisión determinista original (degradación honesta, nunca bloqueo).
- */
-export async function decidirMateriaHibrida(
+async function decidirMateriaLegacy(
   areaDeclarada: string | null | undefined,
   texto: string,
   clients?: any | any[] | null,
@@ -89,4 +65,22 @@ export async function decidirMateriaHibrida(
       : base.conflicto,
     advertencia: `materia_decidida_por_llm (confianza ${llm.confianza}): ${llm.razones}. Respaldo consultado porque las señales deterministas se abstuvieron o empataron.`,
   };
+}
+
+
+/** Por defecto LLM-first. Rollback explícito: LEGAL_MATERIA_MODE=legacy. */
+export function usaMateriaLegacy(): boolean {
+  return process.env.LEGAL_MATERIA_MODE === "legacy";
+}
+
+export async function decidirMateriaHibrida(
+  areaDeclarada: string | null | undefined,
+  texto: string,
+  clients?: any | any[] | null,
+): Promise<ResolucionMateria> {
+  if (usaMateriaLegacy()) return decidirMateriaLegacy(areaDeclarada, texto, clients);
+  const declarada = normalizarAreaDeclarada(areaDeclarada);
+  const relato = (texto || "").trim();
+  const llm = clients && relato ? await decidirMateriaLLM(clients, relato) : null;
+  return resolverMateriaSemantica(declarada, relato, llm);
 }
