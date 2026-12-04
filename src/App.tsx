@@ -7,6 +7,9 @@ import { CtaAbogadoBanner } from './components/CtaAbogadoBanner';
 import { PaymentModal } from './components/PaymentModal';
 import { LegalHelpDraft } from './pages/LegalHelpDraft';
 import { DatosPage } from './pages/DatosPage';
+import { HomePage } from './pages/HomePage';
+import { PersonasPage } from './pages/PersonasPage';
+import { ProPage } from './pages/ProPage';
 import { TestDraftPanel } from './components/TestDraftPanel';
 import { LegalArea, SavedAnalysis, PremiumResult } from './types';
 import { Scale } from 'lucide-react';
@@ -27,6 +30,16 @@ export default function App() {
     isPaid?: boolean;
     premium?: PremiumResult | null;
     premiumFailed?: boolean;
+    /** Fase I.4: estado de plazos del caso derivado del SERVIDOR (texto del caso,
+     *  no del informe): A=tramite fatal real, B=sin plazo para la posición,
+     *  C=límite de prescripción, D=null=selección manual sin urgencia. */
+    plazoWidget?: {
+      tipo: 'tramite' | 'sin_plazo' | 'prescripcion';
+      tramiteId?: string;
+      etiqueta?: string;
+      motivo?: string;
+      fechaNotificacion?: string;
+    } | null;
   } | null>(null);
 
   const [savedCases, setSavedCases] = useState<SavedAnalysis[]>([]);
@@ -109,7 +122,9 @@ export default function App() {
           console.error('premium-report falló:', data?.error || res.status);
           setAnalysisResult((prev) => (prev && prev.isPaid ? { ...prev, premiumFailed: true } : prev));
         } else {
-          setAnalysisResult((prev) => (prev && prev.isPaid ? { ...prev, premium: data } : prev));
+          setAnalysisResult((prev) => (prev && prev.isPaid
+            ? { ...prev, premium: data, plazoWidget: (prev.plazoWidget ?? null) || ((data as any).plazoWidget ?? null) }
+            : prev));
         }
       } catch (e: any) {
         console.error('premium-report error:', e);
@@ -205,6 +220,7 @@ export default function App() {
         notificationDate: payload.notificationDate,
         documentText: payload.documentText || '',
         isPaid: false,
+        plazoWidget: (data as any).plazoWidget ?? null,
       });
 
       // Auto scroll to top of report
@@ -240,9 +256,15 @@ export default function App() {
   const hasAntecedents = analysisResult !== null;
   const isPaid = analysisResult?.isPaid || false;
 
+  // Routing de páginas públicas (FASE 7-9): /personas, /abogados, / (home)
+  const pathname = window.location.pathname.replace(/\/$/, '');
+  const isHomePath = pathname === '/' || pathname === '';
+  const isPersonasPath = pathname === '/personas';
+  const isProPath = pathname === '/abogados';
+
   // Panel de prueba (solo si ?testdraft=1 en la URL)
   const isTestMode = new URLSearchParams(window.location.search).get('testdraft') === '1';
-  const isDatosPath = window.location.pathname.replace(/\/$/, '') === '/datos';
+  const isDatosPath = pathname === '/datos';
   if (isDatosPath && view === 'diagnostico') {
     setView('datos');
   }
@@ -252,6 +274,17 @@ export default function App() {
         <TestDraftPanel />
       </div>
     );
+  }
+
+  // Renderizar páginas públicas en lugar del flujo de diagnóstico
+  if (isHomePath) {
+    return <HomePage />;
+  }
+  if (isPersonasPath) {
+    return <PersonasPage />;
+  }
+  if (isProPath) {
+    return <ProPage />;
   }
 
   return (
@@ -299,11 +332,16 @@ export default function App() {
                 <CaseAnalyzer onAnalyze={handleAnalyze} isLoading={isLoading} />
               )}
 
-              {/* Calculadora de Plazos Finales: siempre debajo del diagnóstico */}
+              {/* Calculadora de Plazos Finales: siempre debajo del diagnóstico.
+                  Fase I.4: hereda el estado de plazos del CASO (plazoWidget del
+                  servidor) — con trámite fatal real selecciona ese trámite; sin
+                  plazo para la posición del usuario NO muestra countdown. */}
               <div id="calculadora" className="scroll-mt-28 pt-4 border-t border-slate-200">
                 <DeadlineCalculatorComponent
                   isUnlocked={isPaid}
                   onOpenPayment={() => setIsPaymentModalOpen(true)}
+                  plazoWidget={analysisResult?.plazoWidget ?? null}
+                  notificationDate={analysisResult?.notificationDate}
                 />
               </div>
 
