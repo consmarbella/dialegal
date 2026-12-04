@@ -14,7 +14,8 @@
     "eval:nucleo": "tsx scripts/eval-nucleo.ts",
     "eval:dorado": "tsx scripts/qa-dorado-materias.ts",
     "test:materia": "tsx scripts/test-materia-policy.ts",
-    "eval:regex": "tsx scripts/eval-comparativa.ts"
+    "eval:regex": "tsx scripts/eval-comparativa.ts",
+    "test:materia:live": "tsx scripts/test-materia-live.ts"
   },
   "engines": {
     "node": "24.x"
