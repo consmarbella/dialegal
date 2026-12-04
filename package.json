@@ -12,7 +12,9 @@
     "test": "vitest run",
     "eval:gate": "tsx scripts/eval-gate.ts",
     "eval:nucleo": "tsx scripts/eval-nucleo.ts",
-    "eval:dorado": "tsx scripts/qa-dorado-materias.ts"
+    "eval:dorado": "tsx scripts/qa-dorado-materias.ts",
+    "test:materia": "tsx scripts/test-materia-policy.ts",
+    "eval:regex": "tsx scripts/eval-comparativa.ts"
   },
   "engines": {
     "node": "24.x"
