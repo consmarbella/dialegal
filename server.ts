@@ -510,7 +510,7 @@ app.post("/api/analyze", async (req, res) => {
       });
     }
 
-    const systemAnalyze = (audience === "persona" ? SYSTEM_INSTRUCTION_PERSONA : SYSTEM_INSTRUCTION_ABOGADO) + "\\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\\n";
+    const systemAnalyze = (audience === "persona" ? SYSTEM_INSTRUCTION_PERSONA : SYSTEM_INSTRUCTION_ABOGADO) + "\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\n";
     const response = await generateWithFallback(clients, {
       contents: { parts },
       config: {
@@ -519,7 +519,8 @@ app.post("/api/analyze", async (req, res) => {
       },
     });
 
-    const analysis = response.text || "No se pudo generar el análisis legal. Por favor intenta nuevamente.";
+    const analysis = response.text || "";
+    if (!analysis.trim()) return res.status(502).json({ error: "El motor de IA no devolvió un diagnóstico. Intenta nuevamente." });
 
     // No reclasificar a partir del análisis generado: no es una fuente de hechos.
     const resolucionFinal = resolucionMateria; // Nunca usar conclusiones generadas como evidencia de clasificación.
@@ -899,7 +900,7 @@ app.post("/api/premium-report", async (req, res) => {
         {
           ...basePayload,
           config: {
-            systemInstruction: PREMIUM_SYSTEM_INSTRUCTION + "\\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\\n",
+            systemInstruction: PREMIUM_SYSTEM_INSTRUCTION + "\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\n",
             temperature: 0.15,
             maxOutputTokens: 8192,
             tools: [{ googleSearch: {} }],
@@ -921,7 +922,7 @@ app.post("/api/premium-report", async (req, res) => {
         {
           ...basePayload,
           config: {
-            systemInstruction: PREMIUM_SYSTEM_INSTRUCTION + "\\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\\n",
+            systemInstruction: PREMIUM_SYSTEM_INSTRUCTION + "\nREGLAS DE CONTROL: En procedimiento ordinario laboral, art. 452 CT, la contestación se presenta al menos cinco días antes de la audiencia preparatoria, NO diez días desde la notificación. Sin fecha de audiencia no calcules vencimiento. Art. 453 CT: la admisión tácita de hechos es facultativa, no automática. Distingue pretensiones de condenas y alegaciones de hechos probados; nulidad y solidaridad requieren evaluar sus presupuestos. No afirmes que la existencia de un artículo acredita su interpretación. Si no dispones de suma comprobada, enumera rubros sin inventar total.\n",
             temperature: 0.15,
             maxOutputTokens: 8192,
           },
@@ -1606,7 +1607,7 @@ app.post("/api/payment/admin-unlock", async (req, res) => {
       return res.status(429).json({ ok: false, error: "Demasiados intentos. Espera un minuto." });
     }
     const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
-    if (!ADMIN_UNLOCK_CODE || !code || !compararCodigoSeguro(code, ADMIN_UNLOCK_CODE)) {
+    if (ADMIN_UNLOCK_CODE.length < 24 || !code || !compararCodigoSeguro(code, ADMIN_UNLOCK_CODE)) {
       console.warn(`[admin-unlock] intento fallido (ip=${adminIp.slice(0, 24)})`);
       return res.status(401).json({ ok: false, error: "Código incorrecto." });
     }
