@@ -41,7 +41,10 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
   }, [audience]);
 
   const processFiles = (files: FileList | File[]) => {
-    Array.from(files).forEach((file) => {
+    const candidates = Array.from(files);
+    const bytes = attachedFiles.reduce((sum,f)=>sum + Math.ceil(f.data.length * 3 / 4),0) + candidates.reduce((sum,f)=>sum+f.size,0);
+    if (bytes > 2_950_000 || attachedFiles.length + candidates.length > 10) { alert("Puedes adjuntar hasta 10 archivos y 3 MB en total. Si el expediente es mayor, divídelo o pega su texto."); return; }
+    candidates.forEach((file) => {
       const fileName = file.name.toLowerCase();
       const isPlainTxt = file.type === 'text/plain' || fileName.endsWith('.txt');
 
@@ -454,7 +457,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
                 Haz clic o arrastra tus documentos legales: Word (.docx), PDF, fotos o TXT
               </p>
               <p className="text-[11px] text-slate-500">
-                PDF, DOCX, JPG, PNG, WEBP o TXT. Puedes adjuntar archivos recibidos por correo o pegar el mensaje. El diagnóstico inicial es orientativo.
+                PDF, DOCX, JPG, PNG, WEBP o TXT. Puedes adjuntar archivos recibidos por correo o pegar el mensaje. Hasta 10 archivos y 3 MB en total. El diagnóstico inicial es orientativo.
               </p>
             </div>
           </div>
