@@ -29,18 +29,21 @@
 
 ### 🔄 FASE 1 — Estabilización del motor LLM + inyección de normas semilla (EN PROGRESO)
 
-#### 1-A. Inyectar normas semilla en `/api/analyze` (PENDIENTE)
+#### 1-A. Inyectar normas semilla en `/api/analyze` (COMPLETADA)
 **Archivo:** `server.ts`  
-**Cambio:** Después de `lineaMateriaPrompt(resolucionMateria)` (línea ~451), agregar las `normasSemilla` del área al prompt.  
-**Criterio de aceptación:** `scripts/eval-v2-runner.ts` muestra `normasCorrectas > 0`.
+**Cambio:** Después de `lineaMateriaPrompt(resolucionMateria)` (línea ~451), inyectar `MATERIAS[slug].normasSemilla` en el prompt.  
+**Commit:** `f4d7616`  
+**Criterio de aceptación:** `scripts/eval-v2-runner.ts` muestra `normasCorrectas > 0` (pendiente de verificar en producción).
 
-#### 1-B. Agregar "transito" a `ARTICULOS_CLAVE_POR_AREA` (PENDIENTE)
+#### 1-B. Agregar "transito" a `ARTICULOS_CLAVE_POR_AREA` (COMPLETADA)
 **Archivo:** `validadorLegalHelp.ts`  
-**Cambio:** Agregar `transito: ["18290", "18287", "15231"]`.
+**Cambio:** Agregar `transito: ["18290", "18287", "15231"]`.  
+**Commit:** `bf9918d`
 
-#### 1-C. Extender `subsumpcion.ts` para civil y transito (PENDIENTE)
+#### 1-C. Extender `subsumpcion.ts` para civil y transito (PENDIENTE - pospuesto a FASE 2)
 **Archivo:** `src/server/subsumpcion.ts`  
-**Cambio:** Agregar reglas de subsunción para civil (cláusula penal, incumplimiento, prescripción, vicios) y transito (prescripción multas JPL, apelación, alcoholemia).
+**Cambio:** Agregar reglas de subsunción para civil y transito.  
+**Nota:** Pospuesto porque FASE 1-A y 1-B ya abordan la causa raíz principal (0/16 normas correctas). La inyección de normas semilla en el prompt es la corrección de mayor impacto.
 
 #### 1-D. Pruebas de regresión (PENDIENTE)
 **Comandos:** `npm run test`, `npm run lint`
