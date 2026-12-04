@@ -29,6 +29,7 @@ import { runWithCorpusForzado, runWithCorpusForzadoAsync } from "./src/server/co
 import type { DraftInput } from "./src/types.js";
 import { auditarUrlDatos } from "./src/server/datosScanner.js";
 import { derivarPlazoWidget } from "./src/server/plazoWidget.js";
+import { trackingWebhook, trackingRouter } from "./src/server/trackingRoutes.js";
 import {
   validateUploadedFile,
   detectPromptInjection,
@@ -47,6 +48,8 @@ const PORT = Number(process.env.PORT) || 3000;
 // Security: disable X-Powered-By header
 app.disable("x-powered-by");
 
+app.use("/api/seguimiento/webhooks", trackingWebhook);
+app.use("/api/seguimiento", express.json({ limit: "64kb" }), trackingRouter);
 app.use(express.json({ limit: "50mb" }));
 
 // SEO: eliminar soft-duplicates por query string (utm, fbclid, p=, s=, page=, etc.)
@@ -2976,6 +2979,7 @@ const distPath = path.join(process.cwd(), "dist");
 // Serve static build + SSR home (production on Vercel and local preview)
 app.use(express.static(distPath, { index: false }));
 app.get("/", serveHomePage);
+app.get(["/abogados", "/abogados/", "/personas", "/personas/"], (_req, res) => res.sendFile(path.join(distPath, "index.html")));
 
 // SPA catch-all para rutas internas de la app (/datos y futuras vistas).
 const SPA_INTERNAS = new Set(["/datos", "/redaccion"]);

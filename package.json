@@ -15,7 +15,8 @@
     "eval:dorado": "tsx scripts/qa-dorado-materias.ts",
     "test:materia": "tsx scripts/test-materia-policy.ts",
     "eval:regex": "tsx scripts/eval-comparativa.ts",
-    "test:materia:live": "tsx scripts/test-materia-live.ts"
+    "test:materia:live": "tsx scripts/test-materia-live.ts",
+    "test:tracking": "tsx scripts/test-tracking-policy.ts"
   },
   "engines": {
     "node": "24.x"
