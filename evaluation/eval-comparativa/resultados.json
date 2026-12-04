@@ -1,0 +1,332 @@
+[
+  {
+    "id": "A001",
+    "areaEsperada": "laboral",
+    "areaObtenidaConRegex": "laboral",
+    "areaObtenidaSinRegex": "laboral",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 4.15,
+    "puntosSinRegex": 1,
+    "margenConRegex": 4.15,
+    "margenSinRegex": 0,
+    "senalesConRegex": [
+      "otros laboral x1",
+      "contexto:jefe+instrucciones x1",
+      "contexto:evaluacion+desempeno x1"
+    ],
+    "senalesSinRegex": [
+      "otros laboral x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A002",
+    "areaEsperada": "laboral",
+    "areaObtenidaConRegex": "laboral",
+    "areaObtenidaSinRegex": "laboral",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 9.15,
+    "puntosSinRegex": 5,
+    "margenConRegex": 8.15,
+    "margenSinRegex": 4,
+    "senalesConRegex": [
+      "despido x1",
+      "cotizaciones/CT x1",
+      "contexto:despido+necesidades+empresa x1",
+      "contexto:horario+oficina x1",
+      "otros civil x1"
+    ],
+    "senalesSinRegex": [
+      "despido x1",
+      "cotizaciones/CT x1",
+      "otros civil x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A003",
+    "areaEsperada": "laboral",
+    "areaObtenidaConRegex": "laboral",
+    "areaObtenidaSinRegex": "laboral",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 4,
+    "puntosSinRegex": 4,
+    "margenConRegex": 4,
+    "margenSinRegex": 4,
+    "senalesConRegex": [
+      "ambiguo:denuncia→laboral x1",
+      "despido x1"
+    ],
+    "senalesSinRegex": [
+      "ambiguo:denuncia→laboral x1",
+      "despido x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A004",
+    "areaEsperada": "laboral",
+    "areaObtenidaConRegex": "laboral",
+    "areaObtenidaSinRegex": "laboral",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 3.15,
+    "puntosSinRegex": 3.15,
+    "margenConRegex": 3.15,
+    "margenSinRegex": 3.15,
+    "senalesConRegex": [
+      "cotizaciones/CT x2",
+      "otros laboral x1"
+    ],
+    "senalesSinRegex": [
+      "cotizaciones/CT x2",
+      "otros laboral x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A005",
+    "areaEsperada": "civil",
+    "areaObtenidaConRegex": "civil",
+    "areaObtenidaSinRegex": "civil",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 7.45,
+    "puntosSinRegex": 7.45,
+    "margenConRegex": 7.45,
+    "margenSinRegex": 7.45,
+    "senalesConRegex": [
+      "ambiguo:multa→civil x3",
+      "otros civil x4"
+    ],
+    "senalesSinRegex": [
+      "ambiguo:multa→civil x3",
+      "otros civil x4"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A006",
+    "areaEsperada": "civil",
+    "areaObtenidaConRegex": null,
+    "areaObtenidaSinRegex": null,
+    "areaCorrectaConRegex": false,
+    "areaCorrectaSinRegex": false,
+    "puntosConRegex": 0,
+    "puntosSinRegex": 0,
+    "margenConRegex": 0,
+    "margenSinRegex": 0,
+    "senalesConRegex": [],
+    "senalesSinRegex": [],
+    "coinciden": true
+  },
+  {
+    "id": "A007",
+    "areaEsperada": "civil",
+    "areaObtenidaConRegex": "civil",
+    "areaObtenidaSinRegex": "civil",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 3.45,
+    "puntosSinRegex": 1.3,
+    "margenConRegex": 3.45,
+    "margenSinRegex": 0,
+    "senalesConRegex": [
+      "otros civil x3",
+      "contexto:cobro+deuda x1",
+      "contexto:deuda+tarjeta x1"
+    ],
+    "senalesSinRegex": [
+      "otros civil x3"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A008",
+    "areaEsperada": "civil",
+    "areaObtenidaConRegex": null,
+    "areaObtenidaSinRegex": null,
+    "areaCorrectaConRegex": false,
+    "areaCorrectaSinRegex": false,
+    "puntosConRegex": 1,
+    "puntosSinRegex": 1,
+    "margenConRegex": 0,
+    "margenSinRegex": 0,
+    "senalesConRegex": [
+      "otros civil x1"
+    ],
+    "senalesSinRegex": [
+      "otros civil x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A009",
+    "areaEsperada": "civil",
+    "areaObtenidaConRegex": null,
+    "areaObtenidaSinRegex": null,
+    "areaCorrectaConRegex": false,
+    "areaCorrectaSinRegex": false,
+    "puntosConRegex": 1,
+    "puntosSinRegex": 1,
+    "margenConRegex": 0,
+    "margenSinRegex": 0,
+    "senalesConRegex": [
+      "otros civil x1"
+    ],
+    "senalesSinRegex": [
+      "otros civil x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A010",
+    "areaEsperada": "civil",
+    "areaObtenidaConRegex": null,
+    "areaObtenidaSinRegex": null,
+    "areaCorrectaConRegex": false,
+    "areaCorrectaSinRegex": false,
+    "puntosConRegex": 0,
+    "puntosSinRegex": 0,
+    "margenConRegex": 0,
+    "margenSinRegex": 0,
+    "senalesConRegex": [],
+    "senalesSinRegex": [],
+    "coinciden": true
+  },
+  {
+    "id": "A011",
+    "areaEsperada": "civil",
+    "areaObtenidaConRegex": null,
+    "areaObtenidaSinRegex": null,
+    "areaCorrectaConRegex": false,
+    "areaCorrectaSinRegex": false,
+    "puntosConRegex": 0,
+    "puntosSinRegex": 0,
+    "margenConRegex": 0,
+    "margenSinRegex": 0,
+    "senalesConRegex": [],
+    "senalesSinRegex": [],
+    "coinciden": true
+  },
+  {
+    "id": "A012",
+    "areaEsperada": "civil",
+    "areaObtenidaConRegex": "civil",
+    "areaObtenidaSinRegex": "civil",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 3.15,
+    "puntosSinRegex": 1,
+    "margenConRegex": 3.15,
+    "margenSinRegex": 0,
+    "senalesConRegex": [
+      "otros civil x1",
+      "contexto:deuda+tarjeta x1",
+      "contexto:embargo+cobro x1"
+    ],
+    "senalesSinRegex": [
+      "otros civil x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A013",
+    "areaEsperada": "transito",
+    "areaObtenidaConRegex": "transito",
+    "areaObtenidaSinRegex": "transito",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 13.15,
+    "puntosSinRegex": 9,
+    "margenConRegex": 13.15,
+    "margenSinRegex": 9,
+    "senalesConRegex": [
+      "ambiguo:multa→transito x1",
+      "ambiguo:conducir/conductor→transito x1",
+      "Ley 18.290/JPL x1",
+      "infracciones de tránsito x1",
+      "contexto:juzgado+policia+local x1",
+      "contexto:licencia+conducir x1"
+    ],
+    "senalesSinRegex": [
+      "ambiguo:multa→transito x1",
+      "ambiguo:conducir/conductor→transito x1",
+      "Ley 18.290/JPL x1",
+      "infracciones de tránsito x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A014",
+    "areaEsperada": "transito",
+    "areaObtenidaConRegex": "transito",
+    "areaObtenidaSinRegex": "transito",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 15.3,
+    "puntosSinRegex": 11.15,
+    "margenConRegex": 15.3,
+    "margenSinRegex": 11.15,
+    "senalesConRegex": [
+      "ambiguo:conducir/conductor→transito x2",
+      "Ley 18.290/JPL x1",
+      "infracciones de tránsito x2",
+      "contexto:juzgado+policia+local x1",
+      "contexto:licencia+conducir x1",
+      "ancla:TAG x1"
+    ],
+    "senalesSinRegex": [
+      "ambiguo:conducir/conductor→transito x2",
+      "Ley 18.290/JPL x1",
+      "infracciones de tránsito x2",
+      "ancla:TAG x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A015",
+    "areaEsperada": "transito",
+    "areaObtenidaConRegex": "transito",
+    "areaObtenidaSinRegex": "transito",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 9,
+    "puntosSinRegex": 5,
+    "margenConRegex": 9,
+    "margenSinRegex": 5,
+    "senalesConRegex": [
+      "Ley 18.290/JPL x1",
+      "infracciones de tránsito x1",
+      "contexto:juzgado+policia+local x1"
+    ],
+    "senalesSinRegex": [
+      "Ley 18.290/JPL x1",
+      "infracciones de tránsito x1"
+    ],
+    "coinciden": true
+  },
+  {
+    "id": "A016",
+    "areaEsperada": "transito",
+    "areaObtenidaConRegex": "transito",
+    "areaObtenidaSinRegex": "transito",
+    "areaCorrectaConRegex": true,
+    "areaCorrectaSinRegex": true,
+    "puntosConRegex": 7,
+    "puntosSinRegex": 3,
+    "margenConRegex": 7,
+    "margenSinRegex": 3,
+    "senalesConRegex": [
+      "Ley 18.290/JPL x1",
+      "contexto:juzgado+policia+local x1"
+    ],
+    "senalesSinRegex": [
+      "Ley 18.290/JPL x1"
+    ],
+    "coinciden": true
+  }
+]

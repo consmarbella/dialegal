@@ -1,0 +1,12 @@
+{
+  "total": 16,
+  "correctaConRegex": 11,
+  "correctaSinRegex": 11,
+  "coinciden": 16,
+  "difieren": 0,
+  "promPuntosConRegex": 5.059374999999999,
+  "promPuntosSinRegex": 3.3156250000000003,
+  "promMargenConRegex": 4.871875,
+  "promMargenSinRegex": 2.921875,
+  "mejoraConRegex": 0
+}
