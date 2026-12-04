@@ -40,9 +40,7 @@ function wrap(fn: (req: Request, res: Response) => Promise<unknown>) {
 async function owner(req: Request): Promise<string> {
   const token = req.get("authorization") || "";
   if (!/^Bearer [^\s]+$/.test(token) || token.length > 8192) throw new HttpError(401, "Inicia sesión.");
-  const base = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const key = process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!base || !key || !base.startsWith("https://")) throw new HttpError(503, "Autenticación no configurada.");
+  const { url: base, key } = publicSupabaseConfig();
   const response = await fetch(base + "/auth/v1/user", {
     headers: { apikey: key, Authorization: token }, redirect: "error", signal: AbortSignal.timeout(5000),
   });
@@ -87,6 +85,24 @@ trackingWebhook.post("/nexulex", express.raw({ type: "application/json", limit: 
 }));
 
 export const trackingRouter = express.Router();
+
+// Only a publishable/anon key may be exposed to the browser. Reject service-role keys.
+function publicSupabaseConfig() {
+  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!url || !key || !url.startsWith("https://")) throw new HttpError(503, "Autenticación no configurada.");
+  let publicKey = key.startsWith("sb_publishable_");
+  if (!publicKey) {
+    try { publicKey = JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString("utf8")).role === "anon"; }
+    catch { publicKey = false; }
+  }
+  if (!publicKey) throw new HttpError(503, "Falta una llave pública de autenticación.");
+  return { url, key };
+}
+trackingRouter.get("/auth-config", wrap(async (_req, res) => {
+  res.json(publicSupabaseConfig());
+}));
+
 trackingRouter.get("/dashboard", wrap(async (req, res) => {
   const user = await owner(req), db = await trackingDb();
   const [cases, deadlines, alerts] = await Promise.all([
