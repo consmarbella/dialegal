@@ -2,6 +2,7 @@
 // Workspace profesional para abogados: investigación, análisis de expedientes,
 // teoría del caso, redacción de escritos, abogado contrario, gestión de causas.
 import React, { useState } from 'react';
+import { TrackingPanel } from '../components/TrackingPanel';
 import { FileText, Briefcase, Scale, Search, ShieldCheck, Users, File, AlertTriangle, Zap } from 'lucide-react';
 
 interface ProPageProps {}
@@ -96,9 +97,7 @@ export const ProPage: React.FC<ProPageProps> = () => {
               <a href="/" className="hover:text-blue-600">Inicio</a>
               <a href="/personas" className="hover:text-blue-600">LegalHelp Personas</a>
             </nav>
-            <button className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-              Cerrar sesión
-            </button>
+            <button onClick={() => setActiveTab("gestion")} className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">Seguimiento</button>
           </div>
         </div>
       </header>
@@ -144,13 +143,13 @@ export const ProPage: React.FC<ProPageProps> = () => {
 
           {/* Main content */}
           <main className="flex-1">
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
+            {activeTab === "gestion" ? <div className="bg-white rounded-2xl border p-6 shadow-sm"><TrackingPanel /></div> : <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
               <div className="flex justify-between items-start mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-slate-900">{current.title}</h2>
                   <p className="text-slate-600 mt-1">{current.desc}</p>
                 </div>
-                <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                <button onClick={() => setActiveTab("gestion")} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
                   <Zap className="w-4 h-4 mr-2" /> Nuevo caso
                 </button>
               </div>
@@ -187,7 +186,7 @@ export const ProPage: React.FC<ProPageProps> = () => {
                   </li>
                 </ol>
               </div>
-            </div>
+            </div>}
           </main>
         </div>
       </div>
