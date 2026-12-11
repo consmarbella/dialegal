@@ -1,4 +1,4 @@
-import { chromium, type Page, type Locator } from 'playwright';
+import { chromium, type Page, type Locator, type BrowserContext } from 'playwright';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -104,26 +104,26 @@ async function extractVisibleDocuments(page: Page, dialog: Locator, outputDirect
   return out;
 }
 
-export async function importAuthorizedCase(request: CaseRequest) {
+export async function importAuthorizedCase(request: CaseRequest, options: { context?: BrowserContext; interactive?: boolean } = {}) {
   if(!/^[A-Z]{1,3}-\d{1,9}-\d{4}$/i.test(request.rit)||!request.tribunal.trim()) throw new Error('RIT o tribunal inválido.');
   if(!['Familia','Civil','Laboral','Cobranza','Penal','Corte Suprema','Corte Apelaciones'].includes(request.competencia)) throw new Error('Competencia inválida.');
   await mkdir(request.outputDirectory,{recursive:true,mode:0o700});
-  const browser=await chromium.launch({headless:false});
-  const context=await browser.newContext({acceptDownloads:true});
+  const browser=options.context ? null : await chromium.launch({headless:false});
+  const context=options.context ?? await browser!.newContext({acceptDownloads:true});
+  const page=await context.newPage();
   try {
-    const page=await context.newPage();
     await page.goto(OJV,{waitUntil:'domcontentloaded'});
     // The account holder authenticates exclusively on the official website,
     // including any required human verification. We do not read credentials.
     console.log('Autentícate en el navegador oficial; el robot continuará al detectar Mis Causas.');
-    await page.getByText('Mis Causas',{exact:true}).first().waitFor({state:'visible',timeout:300000});
+    await page.getByText('Mis Causas',{exact:true}).first().waitFor({state:'visible',timeout:options.interactive === false ? 15000 : 300000});
     const detail=await findCase(page,request);
     const documents=await extractVisibleDocuments(page,detail,request.outputDirectory);
     const manifest={rit:request.rit,tribunal:request.tribunal,competencia:request.competencia,createdAt:new Date().toISOString(),scope:'movimientos visibles en la página actual; no incluye paginación, anexos ni documentos en visor',documents};
     await writeFile(join(request.outputDirectory,'manifest.json'),JSON.stringify(manifest,null,2),{flag:'wx',mode:0o600});
     return manifest;
   } finally {
-    await context.close();
-    await browser.close();
+    await page.close().catch(()=>{});
+    if (browser) { await context.close(); await browser.close(); }
   }
 }
