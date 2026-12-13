@@ -18,6 +18,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isPremiumLoading, setIsPremiumLoading] = useState(false);
+  const [premiumError, setPremiumError] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<{
     markdown: string;
     userStory: string;
@@ -50,6 +51,7 @@ export default function App() {
     documentText: string;
     area?: LegalArea;
     notificationDate: string;
+    files: { mimeType: string; data: string; name: string }[];
   } | null>(null);
   const premiumRequestedRef = useRef(false);
   // Fase 3: orderId de la orden pagada. Necesario para /api/premium-report
@@ -100,6 +102,7 @@ export default function App() {
 
     (async () => {
       setIsPremiumLoading(true);
+      setPremiumError(null);
       try {
         const res = await fetch('/api/premium-report', {
           method: 'POST',
@@ -107,6 +110,7 @@ export default function App() {
           body: JSON.stringify({
             userStory: payload.userStory,
             documentText: payload.documentText,
+            files: payload.files,
             area: payload.area,
             notificationDate: payload.notificationDate,
             dictamenMarkdown: ar.markdown,
@@ -116,7 +120,8 @@ export default function App() {
         });
         const data = await res.json().catch(() => null);
         if (!res.ok || data?.error) {
-          console.error('premium-report falló:', data?.error || res.status);
+          console.error('premium-report falló:', res.status);
+          setPremiumError(typeof data?.error === 'string' ? data.error : 'No se pudo completar el informe ampliado.');
           setAnalysisResult((prev) => (prev && prev.isPaid ? { ...prev, premiumFailed: true } : prev));
         } else {
           setAnalysisResult((prev) => (prev && prev.isPaid
@@ -174,6 +179,7 @@ export default function App() {
       documentText: payload.documentText,
       area: payload.area,
       notificationDate: payload.notificationDate,
+      files: payload.files,
     };
 
     try {
@@ -316,6 +322,7 @@ export default function App() {
                   audience={isPersonasPath ? 'persona' : undefined}
                   premium={analysisResult.premium}
                   premiumFailed={analysisResult.premiumFailed}
+                  premiumError={premiumError}
                   onRetryPremium={handleRetryPremium}
                   isPremiumLoading={isPremiumLoading}
                   onPaymentSuccess={() =>

@@ -34,7 +34,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const handleAdminBypass = (code: string) => {
     setAdminCode(code);
     setAdminError(false);
-    if (code === atob('NDMyMQ==')) {
+    if (!code.trim() || isProcessing) return;
+    {
       setIsProcessing(true);
       (async () => {
         let ok = false;
@@ -58,10 +59,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         setIsProcessing(false);
         if (ok) {
           setIsSuccess(true);
-          setTimeout(() => {
-            onSuccess();
-            setIsSuccess(false);
-          }, 1000);
+          setAdminCode('');
+          setIsSuccess(false);
+          onClose();
         } else {
           setAdminError(true);
         }
@@ -87,7 +87,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-base text-white">Desbloqueo de Diagnóstico</h3>
                 <span className="text-[10px] uppercase font-bold bg-emerald-500/30 text-emerald-300 px-2 py-0.5 rounded border border-emerald-400/30">
-                  Respuesta inmediata
+                  Informe ampliado
                 </span>
               </div>
               <p className="text-xs text-slate-300">Diagnóstico Legal Completo ({areaLabel})</p>
@@ -115,12 +115,14 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               <div className="flex items-center gap-2">
                 <input
                   type="password"
-                  maxLength={6}
+                  maxLength={128}
                   value={adminCode}
-                  onChange={(e) => handleAdminBypass(e.target.value)}
+                  onChange={(e) => { setAdminCode(e.target.value); setAdminError(false); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleAdminBypass(adminCode); }}
                   placeholder="Código"
                   className="w-24 bg-white border border-amber-300 rounded px-2.5 py-1 text-center font-mono font-bold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
+                <button type="button" disabled={!adminCode.trim() || isProcessing} onClick={() => handleAdminBypass(adminCode)} className="rounded bg-slate-800 text-white px-2 py-1 disabled:opacity-50">Validar</button>
               </div>
             </div>
           )}
@@ -137,8 +139,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <CheckCircle2 className="w-10 h-10" />
               </div>
               <div>
-                <h4 className="text-xl font-extrabold text-slate-900">¡Pago Aprobado Exitosamente!</h4>
-                <p className="text-xs text-slate-600 mt-1">Transacción #TARJETA-{Math.floor(100000 + Math.random() * 900000)} Confirmada</p>
+                <h4 className="text-xl font-extrabold text-slate-900">Acceso autorizado</h4>
+                <p className="text-xs text-slate-600 mt-1">Acceso de prueba validado por el servidor</p>
               </div>
               <div className="bg-emerald-50 border border-emerald-200 p-3 rounded-lg text-xs text-emerald-900 font-semibold max-w-sm mx-auto">
                 Desbloqueando tu Dictamen Técnico Completo y Plan de Acción...
@@ -174,7 +176,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 </div>
                 <div className="flex-1">
                   <span className="text-xs font-extrabold text-green-900 block">Link de pago por WhatsApp</span>
-                  <span className="text-[11px] text-green-700 font-medium">Te enviamos un link seguro de pago (Débito, Crédito o transferencia) al instante</span>
+                  <span className="text-[11px] text-green-700 font-medium">Te enviamos un link seguro de pago (Débito, Crédito o transferencia) previa confirmación de disponibilidad</span>
                 </div>
               </div>
 
@@ -182,7 +184,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 {/* Security Guarantee */}
                 <div className="flex items-center gap-2 text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded border border-slate-200">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Te enviamos el link oficial de pago. Tras confirmar el pago, tu dictamen se desbloquea al instante.</span>
+                  <span>Te enviamos el link oficial de pago. Confirma disponibilidad del servicio antes de pagar. La generación depende de la disponibilidad del motor de IA.</span>
                 </div>
 
                 {/* WhatsApp CTA */}
