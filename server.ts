@@ -55,9 +55,10 @@ app.use(express.json({ limit: "50mb" }));
 // excepto los parametros que usa la app (payment/orderId del redirect de MercadoPago).
 const ALLOWED_QUERY_PARAMS = new Set(["payment", "orderId"]);
 app.use((req, res, next) => {
+  if (req.path.startsWith("/api/") || !["GET", "HEAD"].includes(req.method)) return next();
   const queryKeys = Object.keys(req.query);
   if (queryKeys.length > 0 && queryKeys.some(k => !ALLOWED_QUERY_PARAMS.has(k))) {
-    const cleanUrl = `${req.protocol}://${req.get("host")}${req.path}`;
+    const cleanUrl = req.path;
     return res.redirect(301, cleanUrl);
   }
   next();
