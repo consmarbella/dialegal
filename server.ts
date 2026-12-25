@@ -35,6 +35,7 @@ import {
   logAccess,
   hashIdentifier,
 } from "./src/server/security.js";
+import { ejecutarPipelineJuridico, type PipelineSalida } from "./src/server/legal/pipeline.js";
 
 // Combinación de TODAS las páginas SEO: 21 originales + 45 + 20 = 86 páginas (+home = 87 URLs)
 const ALL_SEO_PAGES = ALL_SEO_PAGES_SHARED;
@@ -469,157 +470,42 @@ app.post("/api/analyze", async (req, res) => {
       }
     }
 
-    // Fase D.2 + Fase I: la plataforma decide la materia con el texto del caso
-    // (relato + documento + adjuntos de texto), HÍBRIDA: determinista primero
-    // (señales + contexto por oración + corpus) y respaldo LLM solo si duda.
-    // El área declarada solo respalda o desempata; la discrepancia se anota.
+    // FASE 10: Pipeline jurídico común — extracción estructurada → recuperación
+    // híbrida → subsunción → generación fundamentada → validación de citas.
     const combinedText = [userStory, documentText, ...textosAdjuntos].filter(Boolean).join("\n");
-    const resolucionMateria = await decidirMateriaHibrida(area, combinedText, getGeminiClients());
-    const materia = resolucionMateria.slug ? MATERIAS[resolucionMateria.slug].nombre : null;
-    promptContent = `${lineaMateriaPrompt(resolucionMateria)}\n` + promptContent;
+    const pipelineResultado = await ejecutarPipelineJuridico({
+      relato: combinedText,
+      documentos: textosAdjuntos,
+      materiaDeclarada: area ?? null,
+      notificationDate: notificationDate ?? null,
+      audiencia: audience,
+    });
 
-    // FASE 1-A: inyectar normas semilla del área detectada para que el LLM
-    // cite normas correctas en vez de adivinar. Las normasSemilla viven en
-    // materias.ts (MATERIAS[slug].normasSemilla) y son claves de NORMA_IDS
-    // de bcnLeyChile.ts. Esto no es una llamada a BCN: solo se inyectan los
-    // identificadores de norma para que el modelo los cite y luego BCN los
-    // verifique en la pasada post-generación.
-    if (resolucionMateria.slug) {
-      const normasSemilla = MATERIAS[resolucionMateria.slug].normasSemilla || [];
-      if (normasSemilla.length) {
-        promptContent += `\n\nNORMAS SEMELLA DEL ÁREA (citar las que apliquen al caso, verificadas contra Ley Chile - BCN): ${normasSemilla.join(", ")}\n`;
-        promptContent += `Si el caso invoca una ley distinta a estas, indícala expresamente con [VERIFICAR]. No inventes artículos ni números de ley que no estén en el relato ni en esta lista.\n`;
-      }
-    }
+    // Construir el texto de análisis a partir del informe del pipeline
+    const analisisTexto = construirAnalisisDesdeInforme(
+      pipelineResultado.informe,
+      pipelineResultado.casoEstructurado,
+      pipelineResultado.nivelIncertidumbre
+    );
 
-    // Fase I.2 — BCN también en el diagnóstico GRATUITO: si el texto del caso
-    // trae citas (demanda pegada, escrito, sentencia), sus artículos se traen
-    // del XML oficial de Ley Chile y entran al prompt como verdad normativa
-    // (igual que hace el premium). Sin citas en el texto: no hay fetch y esto
-    // no cuesta nada; la verificación de lo que el modelo cite va al final.
-    let citasBCNFree: Awaited<ReturnType<typeof verificarCitasBCN>> = { verificados: [], pendientes: [] };
-    let bcnDegradadoFree = false;
-    {
-      try {
-        citasBCNFree = await verificarCitasBCN([combinedText]);
-      } catch (bcnErr: any) {
-        try {
-          citasBCNFree = await verificarCitasBCN([combinedText]);
-        } catch (bcnErr2: any) {
-          bcnDegradadoFree = true;
-          console.warn(`[analyze][bcn] pre-pase falló tras reintento (sigue sin BCN): ${String(bcnErr2?.message || bcnErr2).slice(0, 150)}`);
-        }
-      }
-      const bloqueBCNFree = bloquePromptBCN(citasBCNFree);
-      if (bloqueBCNFree) {
-        promptContent += bloqueBCNFree;
-        promptContent += `\nNORMAS CON TEXTO OFICIAL ARRIBA: ya fueron verificadas contra Ley Chile (BCN) — cítalas SIN marca [VERIFICAR]. Toda otra cita de artículo que no esté arriba lleva [VERIFICAR].\n`;
-      }
-    }
-    const resumenBcn = (v: Awaited<ReturnType<typeof verificarCitasBCN>>) => ({
-      citados: v.verificados.map((a) => ({
-        nombreNorma: a.nombreNorma,
-        articulo: a.articulo,
-        vigente: a.vigente,
-        fechaVersion: a.fechaVersion || "",
-        url: a.url,
+    // Metadatos de materia para compatibilidad con el frontend
+    const materiaSlug = pipelineResultado.casoEstructurado.materiaPrincipal
+      ? pipelineResultado.casoEstructurado.materiaPrincipal.toLowerCase().replace(/\s+/g, "_")
+      : null;
+    const materiaNombre = pipelineResultado.casoEstructurado.materiaPrincipal ?? null;
+
+    // Resumen BCN para compatibilidad con el frontend
+    const bcnResumen = {
+      citados: pipelineResultado.fuentesOficiales.map((f) => ({
+        nombreNorma: f.nombre,
+        articulo: "N/A",
+        vigente: f.vigente,
+        fechaVersion: "",
+        url: f.url,
       })),
-      pendientes: v.pendientes.map((p) => ({ nombreNorma: p.nombreNorma, motivo: p.motivo })),
-      degradado: bcnDegradadoFree,
-    });
-
-    parts.push({ text: promptContent });
-
-    // Caché: mismo relato + mismo documento = análisis cacheado (ahorra cuota diaria)
-    const filesSig = files && Array.isArray(files)
-      ? files.map((f: any) => `${f.name}:${(f.data || "").length}`).join(",")
-      : "";
-    const aKey = cacheKey([promptContent, filesSig, audience]);
-    const cachedAnalysis = getCached(aKey);
-    if (cachedAnalysis) {
-      console.log("[cache] /api/analyze hit de caché");
-      // Fase I: la materia del cache-hit se re-deriva SOLO del texto del caso
-      // (relato/documento), NUNCA del análisis cacheado: el texto generado
-      // cita "cláusula penal", "prescripción penal", "multa" etc. de materias
-      // que el relato no tiene y re-disparaba secundarias fantasma.
-      const resolucionMateriaCache = await decidirMateriaHibrida(area, combinedText, getGeminiClients());
-      const materiaCache = resolucionMateriaCache.slug ? MATERIAS[resolucionMateriaCache.slug].nombre : null;
-      // Fase I.2: la caché guarda el análisis CON su pie de verificación BCN;
-      // el resumen bcn se re-deriva (las normas ya consultadas salen de cache
-      // del módulo, coste marginal 0).
-      let bcnCache: ReturnType<typeof resumenBcn> | null = null;
-      try {
-        const vCache = await verificarCitasBCN([cachedAnalysis], { permitirSemilla: false }); // texto GENERADO: sin semilla (Fase I.4)
-        const vistos = new Set(citasBCNFree.verificados.map((a: any) => `${a.keyNorma}:${a.articulo}`));
-        for (const a of vCache.verificados) {
-          const k = `${a.keyNorma}:${a.articulo}`;
-          if (!vistos.has(k)) { citasBCNFree.verificados.push(a); vistos.add(k); }
-        }
-        const pendVistos = new Set(citasBCNFree.pendientes.map((p: any) => `${p.keyNorma}:${(p.articulosPedidos || []).join(",")}`));
-        for (const p of vCache.pendientes) {
-          const k = `${p.keyNorma}:${(p.articulosPedidos || []).join(",")}`;
-          if (!pendVistos.has(k)) { citasBCNFree.pendientes.push(p); pendVistos.add(k); }
-        }
-        bcnCache = resumenBcn(citasBCNFree);
-      } catch { /* caché sin BCN: el pie ya está en el texto */ }
-      return res.json({
-        analysis: cachedAnalysis,
-        cached: true,
-        audience,
-        materiaSlug: resolucionMateriaCache.slug ?? null,
-        materia: materiaCache,
-        materiaOrigen: resolucionMateriaCache.origen,
-        materiaAdvertencia: resolucionMateriaCache.advertencia,
-        materiaSecundaria: resolucionMateriaCache.materiaSecundaria ? MATERIAS[resolucionMateriaCache.materiaSecundaria].nombre : null,
-        plazoWidget: derivarPlazoWidget(combinedText, notificationDate),
-        bcn: bcnCache ?? resumenBcn(citasBCNFree),
-      });
-    }
-
-    const systemAnalyze = audience === "persona" ? SYSTEM_INSTRUCTION_PERSONA : SYSTEM_INSTRUCTION_ABOGADO;
-    const response = await generateWithFallback(clients, {
-      contents: { parts },
-      config: {
-        systemInstruction: systemAnalyze,
-        temperature: 0.2, // Low temperature for high precision legal facts
-      },
-    });
-
-    const analysis = response.text || "No se pudo generar el análisis legal. Por favor intenta nuevamente.";
-
-    // Fase I — fin de la circularidad: la materia final YA se decidió con el
-    // texto del caso ANTES de generar el análisis. Re-clasificar el texto
-    // GENERADO por el modelo era la raíz de las secundarias fantasma: el
-    // análisis de un caso civil cita "cláusula penal"/"prescripción" y
-    // re-disparaba Penal/Tránsito que el relato nunca mencionó. Solo se
-    // re-deriva si la decisión previa fue indeterminada (casos PDF-only
-    // donde el relato llegó por adjunto y aparece en el texto generado).
-    const resolucionFinal = resolucionMateria.slug
-      ? resolucionMateria
-      : await decidirMateriaHibrida(area, `${combinedText}\n${analysis}`, getGeminiClients());
-    const materiaFinal = resolucionFinal.slug ? MATERIAS[resolucionFinal.slug].nombre : null;
-
-    // Fase I.2 — segunda pasada BCN sobre el ANÁLISIS GENERADO: cada artículo
-    // que el modelo citó se contrasta contra el XML oficial de Ley Chile y el
-    // resultado se agrega como pie del propio análisis (✅ verificado con URL /
-    // ⚠️ no confirmado). Las normas ya consultadas salen de cache del módulo.
-    try {
-      const bcnInforme = await verificarCitasBCN([analysis], { permitirSemilla: false }); // texto GENERADO: sin semilla (Fase I.4)
-      const vistos = new Set(citasBCNFree.verificados.map((a: any) => `${a.keyNorma}:${a.articulo}`));
-      for (const a of bcnInforme.verificados) {
-        const k = `${a.keyNorma}:${a.articulo}`;
-        if (!vistos.has(k)) { citasBCNFree.verificados.push(a); vistos.add(k); }
-      }
-      const pendVistos = new Set(citasBCNFree.pendientes.map((p: any) => `${p.keyNorma}:${(p.articulosPedidos || []).join(",")}`));
-      for (const p of bcnInforme.pendientes) {
-        const k = `${p.keyNorma}:${(p.articulosPedidos || []).join(",")}`;
-        if (!pendVistos.has(k)) { citasBCNFree.pendientes.push(p); pendVistos.add(k); }
-      }
-    } catch (bcn2Err: any) {
-      console.warn(`[analyze][bcn] verificación del análisis falló (se entrega sin pie): ${String(bcn2Err?.message || bcn2Err).slice(0, 150)}`);
-    }
-    const pieBCN = pieVerificacionBCN(citasBCNFree, bcnDegradadoFree);
-    const analysisFinal = pieBCN ? `${analysis}\n\n${pieBCN}` : analysis;
+      pendientes: [],
+      degradado: false,
+    };
 
     // FASE 10: registro de acceso (sin datos confidenciales)
     const ipStr = typeof analyzeIp === "string" ? analyzeIp : Array.isArray(analyzeIp) ? analyzeIp[0] : String(analyzeIp);
@@ -633,17 +519,38 @@ app.post("/api/analyze", async (req, res) => {
       audience,
     });
 
-    setCached(aKey, analysisFinal);
+    // Clave de caché basada en el relato y archivos
+    const filesSig = files && Array.isArray(files)
+      ? files.map((f: any) => `${f.name}:${(f.data || "").length}`).join(",")
+      : "";
+    const aKey = cacheKey([combinedText, filesSig, audience]);
+
+    setCached(aKey, analisisTexto);
     res.json({
-      analysis: analysisFinal,
+      analysis: analisisTexto,
+      cached: false,
       audience,
-      materiaSlug: resolucionFinal.slug ?? null,
-      materia: materiaFinal,
-      materiaOrigen: resolucionFinal.origen,
-      materiaAdvertencia: resolucionFinal.advertencia,
-      materiaSecundaria: resolucionFinal.materiaSecundaria ? MATERIAS[resolucionFinal.materiaSecundaria].nombre : null,
-      bcn: resumenBcn(citasBCNFree),
+      materiaSlug,
+      materia: materiaNombre,
+      materiaOrigen: "pipeline_juridico",
+      materiaAdvertencia: pipelineResultado.nivelIncertidumbre === "critico"
+        ? "El análisis tiene un nivel crítico de incertidumbre. Verifique las fuentes antes de actuar."
+        : pipelineResultado.nivelIncertidumbre === "alto"
+          ? "El análisis tiene un nivel alto de incertidumbre. Algunas citas no pudieron verificarse completamente."
+          : null,
+      materiaSecundaria: pipelineResultado.casoEstructurado.materiasSecundarias.length > 0
+        ? pipelineResultado.casoEstructurado.materiasSecundarias[0]
+        : null,
+      bcn: bcnResumen,
       plazoWidget: derivarPlazoWidget(combinedText, notificationDate),
+      // Campos adicionales del pipeline (disponibles para el frontend)
+      pipeline: {
+        nivelIncertidumbre: pipelineResultado.nivelIncertidumbre,
+        citasValidadas: pipelineResultado.citasValidadas,
+        fuentesOficiales: pipelineResultado.fuentesOficiales,
+        metricas: pipelineResultado.metricas,
+        subsunciones: pipelineResultado.subsunciones,
+      },
     });
   } catch (err: any) {
     console.error("Error en /api/analyze:", err);
@@ -653,6 +560,190 @@ app.post("/api/analyze", async (req, res) => {
     });
   }
 });
+
+// ── Construir texto de análisis desde el informe del pipeline ───────────────
+
+function construirAnalisisDesdeInforme(
+  informe: any,
+  casoEstructurado: any,
+  nivelIncertidumbre: string
+): string {
+  const lineas: string[] = [];
+
+  // Encabezado
+  lineas.push(`## Análisis Jurídico — ${casoEstructurado?.materiaPrincipal || "Materia no determinada"}`);
+  lineas.push(``);
+  lineas.push(`**Nivel de incertidumbre:** ${nivelIncertidumbre}`);
+  lineas.push(`**Materia:** ${casoEstructurado?.materiaPrincipal || "No determinada"}`);
+  if (casoEstructurado?.materiasSecundarias?.length) {
+    lineas.push(`**Materias secundarias:** ${casoEstructurado.materiasSecundarias.join(", ")}`);
+  }
+  lineas.push(`**Tipo de procedimiento:** ${casoEstructurado?.tipoProcedimiento || "No determinado"}`);
+  lineas.push(`**Posición procesal:** ${casoEstructurado?.posicionProcesal || "No determinada"}`);
+  lineas.push(``);
+
+  // Resumen ejecutivo
+  if (informe?.resumenEjecutivo) {
+    lineas.push(`## Resumen Ejecutivo`);
+    lineas.push(informe.resumenEjecutivo);
+    lineas.push(``);
+  }
+
+  // Hechos y antecedentes
+  if (informe?.hechosAntecedentes) {
+    lineas.push(`## Hechos y Antecedentes`);
+    lineas.push(informe.hechosAntecedentes);
+    lineas.push(``);
+  }
+
+  // Problemas jurídicos
+  if (informe?.problemasJuridicos?.length) {
+    lineas.push(`## Problemas Jurídicos Identificados`);
+    for (const p of informe.problemasJuridicos) {
+      lineas.push(`- ${p}`);
+    }
+    lineas.push(``);
+  }
+
+  // Marco normativo
+  if (informe?.marcoNormativo?.length) {
+    lineas.push(`## Marco Normativo Aplicable`);
+    for (const m of informe.marcoNormativo) {
+      lineas.push(`### ${m.norma}${m.articulo ? `, Art. ${m.articulo}` : ""}`);
+      lineas.push(m.explicacion);
+      if (m.textoOficial) {
+        lineas.push(`> Texto oficial: ${m.textoOficial.slice(0, 300)}...`);
+      }
+      lineas.push(``);
+    }
+  }
+
+  // Análisis de pretensiones
+  if (informe?.analisisPretensiones?.length) {
+    lineas.push(`## Análisis de Pretensiones`);
+    for (const p of informe.analisisPretensiones) {
+      lineas.push(`- ${p}`);
+    }
+    lineas.push(``);
+  }
+
+  // Subsunción jurídica
+  if (informe?.subsuncionJuridica?.length) {
+    lineas.push(`## Subsunción Jurídica`);
+    for (const s of informe.subsuncionJuridica) {
+      lineas.push(`- ${s}`);
+    }
+    lineas.push(``);
+  }
+
+  // Jurisprudencia
+  if (informe?.jurisprudenciaPertinente?.length) {
+    lineas.push(`## Jurisprudencia Pertinente`);
+    for (const j of informe.jurisprudenciaPertinente) {
+      lineas.push(`- ${j}`);
+    }
+    lineas.push(``);
+  }
+
+  // Argumentos favorables y desfavorables
+  if (informe?.argumentosFavorables?.length) {
+    lineas.push(`## Argumentos Favorables`);
+    for (const a of informe.argumentosFavorables) {
+      lineas.push(`- ${a}`);
+    }
+    lineas.push(``);
+  }
+  if (informe?.argumentosDesfavorables?.length) {
+    lineas.push(`## Argumentos Desfavorables`);
+    for (const a of informe.argumentosDesfavorables) {
+      lineas.push(`- ${a}`);
+    }
+    lineas.push(``);
+  }
+
+  // Estrategia procesal
+  if (informe?.estrategiaProcesal) {
+    lineas.push(`## Estrategia Procesal`);
+    lineas.push(informe.estrategiaProcesal);
+    lineas.push(``);
+  }
+
+  // Excepciones y defensas
+  if (informe?.excepcionesDefensas?.length) {
+    lineas.push(`## Excepciones y Defensas`);
+    for (const e of informe.excepcionesDefensas) {
+      lineas.push(`- ${e}`);
+    }
+    lineas.push(``);
+  }
+
+  // Riesgos
+  if (informe?.riesgos?.length) {
+    lineas.push(`## Riesgos`);
+    for (const r of informe.riesgos) {
+      lineas.push(`- ${r}`);
+    }
+    lineas.push(``);
+  }
+
+  // Prueba necesaria
+  if (informe?.pruebaNecesaria?.length) {
+    lineas.push(`## Prueba Necesaria`);
+    for (const p of informe.pruebaNecesaria) {
+      lineas.push(`- ${p}`);
+    }
+    lineas.push(``);
+  }
+
+  // Plazos
+  if (informe?.plazos?.length) {
+    lineas.push(`## Plazos Relevantes`);
+    for (const p of informe.plazos) {
+      lineas.push(`- ${p}`);
+    }
+    lineas.push(``);
+  }
+
+  // Peticiones posibles
+  if (informe?.peticionesPosibles?.length) {
+    lineas.push(`## Peticiones Posibles`);
+    for (const p of informe.peticionesPosibles) {
+      lineas.push(`- ${p}`);
+    }
+    lineas.push(``);
+  }
+
+  // Conclusiones
+  if (informe?.conclusiones) {
+    lineas.push(`## Conclusiones`);
+    lineas.push(informe.conclusiones);
+    lineas.push(``);
+  }
+
+  // Referencias oficiales
+  if (informe?.referenciasOficiales?.length) {
+    lineas.push(`## Referencias Oficiales`);
+    for (const r of informe.referenciasOficiales) {
+      lineas.push(`- ${r}`);
+    }
+    lineas.push(``);
+  }
+
+  // Información faltante
+  if (casoEstructurado?.informacionFaltante?.length) {
+    lineas.push(`## Información Faltante`);
+    for (const f of casoEstructurado.informacionFaltante) {
+      lineas.push(`- ${f}`);
+    }
+    lineas.push(``);
+  }
+
+  // Advertencia final
+  lineas.push(`---`);
+  lineas.push(`*Análisis generado por IA con el motor jurídico de LegalHelp.cl. No constituye asesoría legal ni reemplaza el patrocinio de un abogado habilitado (Ley 18.120).*`);
+
+  return lineas.join("\n");
+}
 
 // ========== CAPA PREMIUM CON GROUNDING WEB OFICIAL (detrás de flag) ==========
 // Fase 1: comentario corregido. Verificado en Vercel (2026-10-22):
