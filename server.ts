@@ -380,7 +380,6 @@ app.post("/api/analyze", async (req, res) => {
       });
     }
 
-    const clients = getGeminiClients();
 
     const parts: any[] = [];
     // Texto plano de los adjuntos (Word/TXT) para que el clasificador de
@@ -476,12 +475,14 @@ app.post("/api/analyze", async (req, res) => {
     // híbrida → subsunción → generación fundamentada → validación de citas.
     const combinedText = [userStory, documentText, ...textosAdjuntos].filter(Boolean).join("\n");
     const pipelineResultado = await ejecutarPipelineJuridico({
-      relato: combinedText,
+      relato: [notificationDate ? `Fecha de notificación: ${notificationDate}` : "", combinedText].filter(Boolean).join("\n"),
       documentos: textosAdjuntos,
       materiaDeclarada: area ?? null,
       notificationDate: notificationDate ?? null,
       audiencia: audience,
     });
+
+    if (!pipelineResultado.informe) return res.status(503).json({ error: "No se pudo generar el informe jurídico. Intenta nuevamente." });
 
     // Construir el texto de análisis a partir del informe del pipeline
     const analisisTexto = construirAnalisisDesdeInforme(
@@ -506,7 +507,7 @@ app.post("/api/analyze", async (req, res) => {
         url: f.url,
       })),
       pendientes: [],
-      degradado: false,
+      degradado: pipelineResultado.fuentesOficiales.length === 0,
     };
 
     // FASE 10: registro de acceso (sin datos confidenciales)
