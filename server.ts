@@ -36,6 +36,7 @@ import {
   hashIdentifier,
 } from "./src/server/security.js";
 import { ejecutarPipelineJuridico, type PipelineSalida } from "./src/server/legal/pipeline.js";
+import { metricsHandler, registrarMetricaAnalisis } from "./src/server/routes/metrics.js";
 
 // Combinación de TODAS las páginas SEO: 21 originales + 45 + 20 = 86 páginas (+home = 87 URLs)
 const ALL_SEO_PAGES = ALL_SEO_PAGES_SHARED;
@@ -519,6 +520,24 @@ app.post("/api/analyze", async (req, res) => {
       audience,
     });
 
+    // Registrar métrica de observabilidad
+    registrarMetricaAnalisis({
+      endpoint: "/api/analyze",
+      endpoint_tipo: "analyze",
+      totalMs: pipelineResultado.metricas.totalMs,
+      extraccionMs: pipelineResultado.metricas.extraccionMs,
+      recuperacionMs: pipelineResultado.metricas.recuperacionMs,
+      subsuncionMs: pipelineResultado.metricas.subsuncionMs,
+      generacionMs: pipelineResultado.metricas.generacionMs,
+      validacionMs: pipelineResultado.metricas.validacionMs,
+      nivelIncertidumbre: pipelineResultado.nivelIncertidumbre,
+      citasValidadas: pipelineResultado.citasValidadas.length,
+      citasTotales: pipelineResultado.citasValidadas.length,
+      costoUsd: null,
+      tokensEntrada: null,
+      tokensSalida: null,
+    });
+
     // Clave de caché basada en el relato y archivos
     const filesSig = files && Array.isArray(files)
       ? files.map((f: any) => `${f.name}:${(f.data || "").length}`).join(",")
@@ -744,6 +763,9 @@ function construirAnalisisDesdeInforme(
 
   return lineas.join("\n");
 }
+
+// Endpoint de observabilidad: métricas del motor jurídico
+app.get("/api/metrics", metricsHandler);
 
 // ========== CAPA PREMIUM CON GROUNDING WEB OFICIAL (detrás de flag) ==========
 // Fase 1: comentario corregido. Verificado en Vercel (2026-10-22):
