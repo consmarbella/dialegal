@@ -20,7 +20,7 @@ if (!OPENROUTER_API_KEY) {
 
 export interface LLMMessage {
   role: "system" | "user" | "assistant";
-  content: string;
+  content: string | Array<{type: "text"; text: string} | {type: "image_url"; image_url: {url: string}} | {type: "file"; file: {filename: string; file_data: string}}>;
 }
 
 export interface LLMResponse {
@@ -262,7 +262,9 @@ export async function chatWithSchema<T extends z.ZodTypeAny>(
 ): Promise<{ data: z.infer<T>; raw: LLMResponse }> {
   // Obtener JSON Schema del esquema Zod (v3/v4 compatible)
   let jsonSchema: any;
-  if (typeof (schema as any).toJSON === "function") {
+  if (typeof (z as any).toJSONSchema === "function") {
+    jsonSchema = (z as any).toJSONSchema(schema);
+  } else if (typeof (schema as any).toJSON === "function") {
     jsonSchema = (schema as any).toJSON();
   } else if ((schema as any)._def) {
     jsonSchema = (schema as any)._def;
@@ -271,7 +273,7 @@ export async function chatWithSchema<T extends z.ZodTypeAny>(
   }
   const response = await client.chat(
     [
-      { role: "system", content: "Debes responder ÚNICAMENTE con un objeto JSON válido que cumpla el esquema proporcionado. No incluyas texto adicional fuera del JSON." },
+      { role: "system", content: "Debes responder ÚNICAMENTE con un objeto JSON válido que cumpla el esquema proporcionado. No incluyas texto adicional fuera del JSON. Esquema: " + JSON.stringify(jsonSchema) },
       ...messages,
     ],
     {
