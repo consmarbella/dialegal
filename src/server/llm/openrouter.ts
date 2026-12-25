@@ -91,7 +91,7 @@ export class OpenRouterClient {
 
   constructor(opts?: { baseUrl?: string; apiKey?: string; model?: string; timeoutMs?: number; maxRetries?: number }) {
     this.baseUrl = opts?.baseUrl ?? OPENROUTER_BASE_URL;
-    this.apiKey = opts?.apiKey ?? OPENROUTER_API_KEY;
+    this.apiKey = (opts?.apiKey ?? OPENROUTER_API_KEY).trim().replace(/^["']|["']$/g, "").trim();
     this.model = opts?.model ?? LLM_MODEL;
     this.timeoutMs = opts?.timeoutMs ?? LLM_TIMEOUT_MS;
     this.maxRetries = opts?.maxRetries ?? LLM_MAX_RETRIES;
