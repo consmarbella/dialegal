@@ -1176,13 +1176,13 @@ export function lineaMateriaPrompt(r: ResolucionMateria): string {
       : r.origen === "corpus"
         ? "sugerida por el corpus (BM25 normalizado) tras abstenerse las señales: requiere confirmación"
         : r.origen === "llm"
-          ? "clasificada por el modelo de respaldo (JSON estructurado) tras abstenerse o empatar las señales deterministas"
+          ? "propuesta por el modelo semántico (JSON estructurado); no constituye verificación jurídica"
           : "indeterminada (señales insuficientes o empatadas)";
-  const detalle = r.clasificacion.scores.length
+  const detalle = r.origen === "llm" ? " Evidencia contextual: consultar la anotación de verificación." : r.clasificacion.scores.length
     ? ` Señales crudas: ${r.clasificacion.scores.map(x => `${MATERIAS[x.slug].nombre}=${x.puntos}`).join(", ")}.`
     : " Sin señales de materia en el texto.";
   const secundaria = r.materiaSecundaria && r.materiaSecundaria !== r.slug
-    ? `\n[SECUNDARIA] ${r.materiaSecundaria ? MATERIAS[r.materiaSecundaria].nombre : ""}: señales secundarias reales; su corpus se recupera como apoyo, no gobierna el caso.`
+    ? `\n[SECUNDARIA] ${r.materiaSecundaria ? MATERIAS[r.materiaSecundaria].nombre : ""}: materia secundaria propuesta; su corpus se recupera como apoyo, no gobierna el caso.`
     : "";
   const corpus = r.soporteCorpus?.length
     ? `\n[CORPUS] ${r.soporteCorpus.map(s => `${MATERIAS[s.slug].nombre}=${s.cobertura.toFixed(2)}${s.evidencia ? ` (${s.evidencia})` : ""}`).join(", ")}. Cobertura BM25 normalizada por materia: señal léxica, no probabilidad.`

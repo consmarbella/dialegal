@@ -3,40 +3,14 @@ import { LegalArea, ChatMessage, PremiumResult, DraftInput, DraftOutput, fechaVe
 import { DraftResult } from './DraftResult';
 import { Scale, Download, Copy, BookmarkPlus, Send, MessageSquare, AlertCircle, CheckCircle, ShieldAlert, FileText, Lock, ShieldCheck, CreditCard, Sparkles, CheckCircle2, Globe, ExternalLink, RotateCcw, X } from 'lucide-react';
 import { PaymentModal } from './PaymentModal';
-import { PreviewAlertCard } from './PreviewAlertCard';
+import { LegalMarkdown } from './LegalMarkdown';
 import { DraftModal } from './DraftModal';
 
-// --- Extracción de riesgos severos para la vista previa gratuita (Card de Alerta) ---
-const RISK_KEYWORD_SCORES: Array<[RegExp, number]> = [
-  [/embarg/i, 10],
-  [/remat/i, 9],
-  [/nulidad/i, 9],
-  [/arresto|prisi[óo]n|detenci[óo]n/i, 9],
-  [/rebeld/i, 8],
-  [/lanzamiento|desalojo|lanzami/i, 8],
-  [/ejecuci[óo]n|t[íi]tulo ejecutivo|desp[áa]chese/i, 7],
-  [/perenci[óo]n/i, 7],
-  [/prescripci[óo]n/i, 6],
-  [/p[ée]rdida de (derechos|acci[óo]n|t[ée]rmino)/i, 6],
-  [/apercibimiento/i, 6],
-  [/insolvencia|quiebra/i, 5],
-  [/costas|multa/i, 4],
-];
-
-const cleanMdText = (text: string): string =>
-  text
-    .replace(/\*\*/g, '')
-    .replace(/^\s*#+\s*/gm, '')
-    .replace(/[`_]/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-const GREETING_RE = /^(estimad[oa]s?|saludos|atte|cordialmente)/i;
 const OFFICIAL_SOURCE_RE = /bcn\.cl|leychile|pjud|dt\.gob\.cl|bcu\.cl|gob\.cl|diariooficial|boletinoficial|contraloria|sernac/i;
 
 interface AnalysisReportProps {
   analysisMarkdown: string;
+  audience?: 'persona' | 'abogado';
   userStory: string;
   area: LegalArea;
   /** Fase D.2: "senales" = materia decidida por la plataforma. */
@@ -58,6 +32,7 @@ interface AnalysisReportProps {
 
 export const AnalysisReport: React.FC<AnalysisReportProps> = ({
   analysisMarkdown,
+  audience,
   userStory,
   area,
   materiaOrigen,
@@ -76,6 +51,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(isPaidInitial);
+  React.useEffect(() => { setIsUnlocked(isPaidInitial); }, [isPaidInitial]);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState('');
@@ -162,6 +138,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
           userMessage: userMsg,
           currentCaseContext: `DIAGNÓSTICO EN OBSERVACIÓN:\n${analysisMarkdown}\n\nRELATO INICIAL:\n${userStory}`,
           history: priorHistory,
+          audience: audience ?? 'persona',
         }),
       });
 
@@ -338,55 +315,6 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
   const parsedSections = parseMarkdownSections(analysisMarkdown);
   const premiumSections = premium?.report ? parseMarkdownSections(premium.report) : [];
 
-  // Extrae los 2-3 riesgos más severos ya redactados en el dictamen (Punto 4 o 3).
-  // Solo reordena/limita contenido existente: no inventa datos.
-  const extractSevereRisks = (sections: SectionData[]): string[] => {
-    const sourceSection =
-      sections.find((s) => /^\s*4\s*[.)]/.test(s.title) && /riesgo/i.test(s.title)) ||
-      sections.find((s) => /riesgo/i.test(s.title)) ||
-      sections.find((s) => /^\s*3\s*[.)]/.test(s.title)) ||
-      sections.find((s) => /plazo/i.test(s.title));
-    const source = sourceSection?.body || '';
-    if (!source) return [];
-
-    // 1) Viñetas o lista numerada
-    let items = source
-      .split('\n')
-      .map((l) => l.trim())
-      .filter((l) => /^([-*•]|\d+[.)])\s+/.test(l))
-      .map((l) => l.replace(/^([-*•]|\d+[.)])\s+/, ''))
-      .map(cleanMdText)
-      .filter((t) => t.length >= 20 && !GREETING_RE.test(t));
-
-    // 2) Fallback: oraciones del párrafo
-    if (items.length < 2) {
-      items = (cleanMdText(source).match(/[^.]+\.?/g) || [])
-        .map((s) => s.trim())
-        .filter((t) => t.length >= 30 && !GREETING_RE.test(t));
-    }
-    if (items.length === 0) return [];
-
-    const scored = items.map((text, order) => ({
-      text,
-      order,
-      score: RISK_KEYWORD_SCORES.reduce((acc, [re, w]) => (re.test(text) ? acc + w : acc), 0),
-    }));
-
-    const bySeverity = [...scored].sort((a, b) => b.score - a.score || a.order - b.order);
-    const picked: Array<{ text: string; order: number; score: number }> = [];
-    for (const item of bySeverity) {
-      if (picked.length >= 3) break;
-      if (picked.some((p) => p.text === item.text)) continue;
-      picked.push(item);
-    }
-
-    return picked
-      .map((p) => p.text)
-      .map((t) => (t.length > 150 ? `${t.slice(0, 147).trim()}…` : t));
-  };
-
-  const severeRisks = isUnlocked ? [] : extractSevereRisks(parsedSections);
-  const showDeadlineBadge = /plazo|fatal/i.test(analysisMarkdown);
 
   return (
     <div className="space-y-6">
@@ -494,7 +422,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
             {isUnlocked ? (
               <span>DICTAMEN TÉCNICO COMPLETO</span>
             ) : (
-              <span className="text-blue-700 font-extrabold">VISTA PREVIA GRATUITA (ALERTAS DE URGENCIA)</span>
+              <span className="text-blue-700 font-extrabold">ORIENTACIÓN INICIAL GRATUITA</span>
             )}
           </span>
         </div>
@@ -536,7 +464,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
                     <h3 className={`text-lg font-bold tracking-tight ${titleClass}`}>{title}</h3>
                   </div>
                   <div className="text-sm space-y-3 leading-relaxed whitespace-pre-line font-sans text-slate-800">
-                    {body}
+                    <LegalMarkdown text={body} />
                   </div>
                 </div>
               );
@@ -561,7 +489,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
                     <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 shrink-0" />
                     <div>
                       <h3 className="text-sm font-bold text-red-900">El complemento de verificación premium no se pudo generar</h3>
-                      <p className="text-xs text-red-800 mt-1">Tu dictamen sigue siendo válido. Puedes reintentarlo en unos minutos.</p>
+                      <p className="text-xs text-red-800 mt-1">La orientación inicial sigue disponible. La verificación ampliada está pendiente; puedes reintentar.</p>
                     </div>
                   </div>
                   {onRetryPremium && (
@@ -639,7 +567,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
                         <h3 className={`text-lg font-bold tracking-tight ${titleClass}`}>{title}</h3>
                       </div>
                       <div className="text-sm space-y-3 leading-relaxed whitespace-pre-line font-sans text-slate-800">
-                        {body}
+                        <LegalMarkdown text={body} />
                       </div>
                     </div>
                   );
@@ -897,55 +825,28 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
             </>
           ) : (
             <>
-              {/* ALERT CARD: vista previa gratuita de impacto (reemplaza el párrafo plano del Punto 1) */}
-              <PreviewAlertCard
-                risks={severeRisks}
-                showDeadlineBadge={showDeadlineBadge}
-                onUnlock={() => setIsPaymentModalOpen(true)}
-              />
-
-              {/* Puntos 2, 3, 4, 5...: Entirely blurred under a single payment button overlay */}
-              {parsedSections.length > 1 && (
-                <div className="relative rounded-xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 overflow-hidden mt-6 shadow-sm">
-                  {/* Blurred Background Content */}
-                  <div className="filter blur-[6px] opacity-40 select-none space-y-5 pointer-events-none">
-                    {parsedSections.slice(1).map((sec, idx) => {
-                      const { title, body } = sec;
-
-                      return (
-                        <div key={idx} className="p-4 rounded-lg bg-slate-100 border border-slate-200 space-y-2">
-                          <h4 className="font-bold text-slate-800 text-base">{title}</h4>
-                          <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
-                            {body}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Single Central Overlay with Payment Button */}
-                  <div className="absolute inset-0 bg-slate-950/35 backdrop-blur-[3px] flex flex-col items-center justify-center p-6 text-center space-y-3.5">
-                    <div className="p-3.5 rounded-full bg-slate-900/90 border border-slate-700 text-amber-400 shadow-xl">
-                      <Lock className="w-7 h-7" />
-                    </div>
-                    <div>
-                      <h4 className="text-white font-black text-lg sm:text-xl tracking-tight drop-shadow-md">
-                        Desbloquear Diagnóstico Jurídico Completo
-                      </h4>
-                      <p className="text-xs sm:text-sm text-slate-200 max-w-md mt-1 leading-relaxed">
-                        Accede a la normativa aplicable, el cálculo exacto de plazos fatales, análisis de riesgos de embargo y el plan de acción legal recomendado.
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setIsPaymentModalOpen(true)}
-                      className="mt-2 px-7 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-extrabold text-xs sm:text-sm shadow-2xl flex items-center gap-2.5 transition-transform hover:scale-105 cursor-pointer border border-blue-400/40"
-                    >
-                      <CreditCard className="w-4 h-4 text-amber-300" />
-                      <span>Desbloquear diagnóstico completo por $19.990 CLP (Pago Único)</span>
-                    </button>
-                  </div>
+              <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-5">
+                <h3 className="font-bold text-slate-900 mb-3">Tu orientación inicial gratuita</h3>
+                <p className="text-xs text-slate-600 mb-4">Los plazos y riesgos dependen de tus antecedentes. Comprueba cualquier notificación con el tribunal o un profesional.</p>
+                {parsedSections.map((sec,idx)=><section key={idx} className="border-t border-blue-100 py-3">
+                  <h4 className="font-bold text-sm text-slate-900 mb-2">{sec.title}</h4>
+                  <div className="text-sm text-slate-700 leading-relaxed"><LegalMarkdown text={sec.body}/></div>
+                </section>)}
+              </div>
+              <div className="relative rounded-xl border border-slate-200 bg-slate-50 overflow-hidden mt-6">
+                <div aria-hidden="true" className="blur-[4px] opacity-40 pointer-events-none select-none space-y-5 p-6">
+                  {['Contraste con fuentes oficiales','Análisis de pruebas y estrategia','Alternativas jurídicas y próximos pasos'].map(t=><div key={t} className="bg-white border rounded-lg p-5 space-y-3">
+                    <h4 className="font-semibold">{t}</h4>
+                    <div className="h-3 rounded bg-slate-300 w-full"/><div className="h-3 rounded bg-slate-300 w-4/5"/><div className="h-3 rounded bg-slate-300 w-2/3"/>
+                  </div>)}
                 </div>
-              )}
+                <div className="absolute inset-0 bg-slate-950/65 flex flex-col items-center justify-center p-5 text-center gap-4">
+                  <Lock className="w-8 h-8 text-amber-300"/>
+                  <h4 className="font-extrabold text-white text-xl">Profundiza tu diagnóstico jurídico</h4>
+                  <p className="text-sm text-slate-200 max-w-md">Solicita el informe ampliado y la verificación de normas aplicables. La vista difuminada representa contenido premium aún no generado.</p>
+                  <button onClick={()=>setIsPaymentModalOpen(true)} className="px-5 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl text-white font-bold text-sm">Desbloquear por $19.990 CLP</button>
+                </div>
+              </div>
             </>
           )}
         </div>
@@ -961,7 +862,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 bg-amber-400/20 text-amber-300 border border-amber-400/30 rounded">
-                      Pago Único • Acceso Definitivo
+                      Pago único • Informe ampliado
                     </span>
                   </div>
                   <h3 className="text-xl font-extrabold text-white mt-1">
@@ -984,7 +885,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
               </div>
               <div className="flex items-start gap-2.5 bg-white/5 p-3 rounded-lg border border-white/10">
                 <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span><strong>Cálculo Exacto de Plazos Finales:</strong> Días hábiles (Lunes a Sábado o Lunes a Viernes) y fecha límite exacta.</span>
+                <span><strong>Revisión de plazos:</strong> Según procedimiento, fecha y antecedentes confirmados.</span>
               </div>
               <div className="flex items-start gap-2.5 bg-white/5 p-3 rounded-lg border border-white/10">
                 <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
@@ -992,7 +893,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
               </div>
               <div className="flex items-start gap-2.5 bg-white/5 p-3 rounded-lg border border-white/10">
                 <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span><strong>Chat Ilimitado con Abogado IA:</strong> Resuelve todas tus preguntas específicas de la causa en tiempo real.</span>
+                <span><strong>Chat de seguimiento con IA:</strong> Consulta antecedentes y preguntas de tu caso.</span>
               </div>
             </div>
 
@@ -1006,7 +907,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
                 <span>Desbloquear todo el informe por $19.990 CLP</span>
               </button>
               <p className="text-[11px] text-slate-400">
-                Acepta Webpay Plus (Débito/Crédito), Mercado Pago y Transferencias Bancarias Chilenas.
+                Consulta los medios de pago disponibles en el siguiente paso.
               </p>
             </div>
           </div>
@@ -1023,7 +924,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
               <h3 className="text-sm font-bold text-slate-900">¿Tienes dudas específicas sobre este dictamen?</h3>
               <p className="text-xs text-slate-500">
                 {isUnlocked
-                  ? 'Consultas ilimitadas activadas con el Abogado Litigante IA.'
+                  ? 'Chat de seguimiento con IA activado.'
                   : 'Puedes realizar hasta 4 consultas de orientación sobre tu caso.'}
               </p>
             </div>
@@ -1031,7 +932,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
           <div className="shrink-0">
             {isUnlocked ? (
               <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded border border-emerald-300">
-                Consultas Ilimitadas
+                Chat activado
               </span>
             ) : (
               <span className="text-[10px] font-extrabold uppercase px-2.5 py-1 bg-blue-100 text-blue-800 rounded border border-blue-300 flex items-center gap-1 shadow-2xs">
@@ -1068,7 +969,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
                   <span className="font-bold">{msg.role === 'user' ? 'Tú' : 'Abogado Litigante IA'}</span>
                   <span>{msg.timestamp}</span>
                 </div>
-                <p className="whitespace-pre-line leading-relaxed">{msg.content}</p>
+                <div className="whitespace-pre-line leading-relaxed"><LegalMarkdown text={msg.content}/></div>
                 {msg.isQuotaExhausted && msg.whatsappUrl && (
                   <a
                     href={msg.whatsappUrl}
@@ -1100,7 +1001,7 @@ export const AnalysisReport: React.FC<AnalysisReportProps> = ({
               <span>Has alcanzado el límite de 4 consultas gratuitas de orientación</span>
             </div>
             <p className="text-xs text-slate-700">
-              Desbloquea el dictamen jurídico completo ($19.990 CLP) para continuar haciendo preguntas ilimitadas sobre tu causa.
+              Desbloquea el dictamen jurídico completo ($19.990 CLP) para continuar con el chat de seguimiento sobre tu causa.
             </p>
             <button
               onClick={() => setIsPaymentModalOpen(true)}

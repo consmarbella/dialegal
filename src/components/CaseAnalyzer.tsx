@@ -15,10 +15,12 @@ interface CaseAnalyzerProps {
     audience: Audience;
   }) => void;
   isLoading: boolean;
+  fixedAudience?: Audience;
 }
 
-export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading }) => {
+export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading, fixedAudience }) => {
   const [audience, setAudience] = useState<Audience | null>(() => {
+    if (fixedAudience) return fixedAudience;
     try {
       const saved = localStorage.getItem('legalhelp_audience');
       if (saved === 'persona' || saved === 'abogado') return saved;
@@ -32,6 +34,34 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [judicialImport, setJudicialImport] = useState('');
+  useEffect(() => {
+    // One-time same-origin handoff from the monitor. Never put case data in URLs.
+    try {
+      const key = 'legalhelp_judicial_import_v2';
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return;
+      sessionStorage.removeItem(key);
+      const input = JSON.parse(raw);
+      if (!input || typeof input.createdAt !== 'number' || Date.now() - input.createdAt > 10 * 60_000) return;
+      const text = typeof input.documentText === 'string' ? input.documentText.slice(0, 180_000) : '';
+      const story = typeof input.userStory === 'string' ? input.userStory.slice(0, 4_000) : '';
+      const files = Array.isArray(input.files) ? input.files.filter((f: any) =>
+        f && f.mimeType === 'application/pdf' && typeof f.name === 'string' &&
+        typeof f.data === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(f.data) &&
+        f.data.length <= 3_000_000
+      ).slice(0, 6) : [];
+      if (files.reduce((n: number, f: any) => n + f.data.length, 0) > 3_000_000) throw new Error('Importación demasiado grande');
+      if (!text && !files.length) return;
+      setUserStory(story);
+      setDocumentText(text);
+      setAttachedFiles(files.map((f: any) => ({ mimeType: f.mimeType, data: f.data, name: f.name.slice(0, 200) })));
+      setJudicialImport('Antecedentes importados desde el Monitor Judicial. Verifica que correspondan a tu causa y pulsa Analizar. La fecha de notificación debe confirmarse por separado.');
+    } catch {
+      setJudicialImport('No fue posible cargar los antecedentes del monitor. Vuelve a importarlos.');
+    }
+  }, []);
+
 
   useEffect(() => {
     if (!audience) return;
@@ -189,10 +219,10 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
         </div>
         <button
           type="button"
-          onClick={() => setAudience(null)}
+          onClick={() => fixedAudience ? window.location.assign('/abogados') : setAudience(null)}
           className="text-blue-700 hover:underline text-xs font-medium"
         >
-          Cambiar perfil
+          {fixedAudience ? 'Soy abogado' : 'Cambiar perfil'}
         </button>
       </div>
 
@@ -233,7 +263,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
 
               {/* 1-Line Benefit */}
               <p className="text-xs sm:text-sm text-slate-300 mt-3 max-w-sm mx-auto leading-relaxed font-medium">
-                En 2 minutos sabes cuánto tiempo tienes, qué riesgos corres y qué hacer HOY.
+                Comprende qué te están pidiendo, qué fechas debes comprobar y cuáles son tus próximos pasos.
               </p>
             </div>
 
@@ -252,7 +282,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
                   type="button"
                   onClick={() => {
                     formRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    setTimeout(() => fileInputRef.current?.click(), 300);
+                    fileInputRef.current?.click();
                   }}
                   className="w-full sm:w-auto flex-1 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 border border-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
@@ -336,7 +366,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
                   type="button"
                   onClick={() => {
                     formRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    setTimeout(() => fileInputRef.current?.click(), 300);
+                    fileInputRef.current?.click();
                   }}
                   className="w-full sm:w-auto flex-1 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 border border-white/20 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
@@ -392,6 +422,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
 
         {/* Step 1: User Story */}
         <div>
+          {judicialImport && <p role="status" className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">{judicialImport}</p>}
           <label className="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
             1. Tu Relato del Problema
           </label>
@@ -441,7 +472,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
               ref={fileInputRef}
               onChange={(e) => e.target.files && processFiles(e.target.files)}
               multiple
-              accept="image/*,.pdf,.doc,.docx,.txt,.rtf,.odt,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.webp"
               className="hidden"
             />
             <div className="flex flex-col items-center justify-center gap-2">
@@ -449,10 +480,10 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
                 <Upload className="w-5 h-5" />
               </div>
               <p className="text-xs font-medium text-slate-700">
-                Haz clic o arrastra tus documentos legales: Word (.docx, .doc), PDF, Fotos o TXT
+                Haz clic o arrastra tus documentos legales: Word (.docx), PDF, fotos o TXT
               </p>
               <p className="text-[11px] text-slate-500">
-                Formatos permitidos: Word (.docx/.doc), PDF, JPG, PNG, TXT, ODT. La IA extraerá y analizará todo el contenido.
+                PDF, DOCX, JPG, PNG, WEBP o TXT. Puedes adjuntar archivos recibidos por correo o pegar el mensaje. El diagnóstico inicial es orientativo.
               </p>
             </div>
           </div>
@@ -510,7 +541,7 @@ export const CaseAnalyzer: React.FC<CaseAnalyzerProps> = ({ onAnalyze, isLoading
             ) : (
               <>
                 <FileSearch className="w-5 h-5" />
-                <span>Generar Diagnóstico Legal con IA Senior</span>
+                <span>Analizar mi caso gratis</span>
               </>
             )}
           </button>

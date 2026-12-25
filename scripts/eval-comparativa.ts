@@ -6,7 +6,7 @@
 //   B. Sin regex semánticas (solo señales directas + contexto básico)
 //
 // Compara los resultados para medir el impacto de las regex semánticas en
-// la precisión de clasificación y extracción de normas.
+// la precisión de clasificación (no evalúa normas ni elimina todas las regex).
 
 import fs from "fs";
 import path from "path";
@@ -42,7 +42,7 @@ interface ResultadoCaso {
  * Clasifica materia desactivando reglas de contexto (regex semánticas).
  * Solo usa señales directas (senales[]) y anclas.
  */
-function clasificarMateriaSinContexto(texto: string): ReturnType<typeof clasificarMateria> {
+function clasificarMateriaSinContexto(texto: string): { clasificacion: ReturnType<typeof clasificarMateria>; resuelto: ReturnType<typeof resolverMateria> } {
   // Backup y vaciado temporal de reglas de contexto por materia
   const contextoBackup: Array<{ cfg: typeof MATERIAS[SlugMateria]; bak: ReglaContexto[] }> = [];
 
@@ -53,8 +53,7 @@ function clasificarMateriaSinContexto(texto: string): ReturnType<typeof clasific
   }
 
   try {
-    const resultado = clasificarMateria(texto);
-    return resultado;
+    return { clasificacion: clasificarMateria(texto), resuelto: resolverMateria(null, texto, undefined) };
   } finally {
     // Restaurar configuraciones originales
     for (const { cfg, bak } of contextoBackup) {
@@ -72,18 +71,10 @@ function evaluarCaso(caso: CasoRef): ResultadoCaso {
   const resueltoConRegex = resolverMateria(null, caso.relato, undefined);
 
   // Sin regex semánticas (sin reglas de contexto)
-  const sinRegex = clasificarMateriaSinContexto(caso.relato);
-  const resueltoSinRegex = resolverMateria(null, caso.relato, undefined);
+  const { clasificacion: sinRegex, resuelto: resueltoSinRegex } = clasificarMateriaSinContexto(caso.relato);
 
-  const areaCorrectaConRegex =
-    caso.areaEsperada === "transito"
-      ? resueltoConRegex.slug === "transito" || resueltoConRegex.slug === "administrativo"
-      : resueltoConRegex.slug === caso.areaEsperada;
-
-  const areaCorrectaSinRegex =
-    caso.areaEsperada === "transito"
-      ? resueltoSinRegex.slug === "transito" || resueltoSinRegex.slug === "administrativo"
-      : resueltoSinRegex.slug === caso.areaEsperada;
+  const areaCorrectaConRegex = resueltoConRegex.slug === caso.areaEsperada;
+  const areaCorrectaSinRegex = resueltoSinRegex.slug === caso.areaEsperada;
 
   const puntosConRegex = conRegex.scores[0]?.puntos ?? 0;
   const puntosSinRegex = sinRegex.scores[0]?.puntos ?? 0;
@@ -165,6 +156,8 @@ async function main() {
   );
 
   const resumen = {
+    versionEvaluador: 2,
+    alcance: "reglas de contexto desactivadas durante clasificación y resolución; señales directas conservadas; criterio exacto",
     total,
     correctaConRegex,
     correctaSinRegex,

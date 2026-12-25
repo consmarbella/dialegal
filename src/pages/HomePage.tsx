@@ -21,6 +21,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
               <a href="/personas" className="hover:text-blue-600">Soy persona</a>
               <a href="/abogados" className="hover:text-blue-600">Soy abogado</a>
               <a href="/datos" className="hover:text-blue-600">Protección de datos</a>
+              <a href="/monitor-judicial" className="hover:text-blue-600">Monitor judicial</a>
             </nav>
             <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
               Acceder
@@ -29,6 +30,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
         </div>
       </header>
 
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4"><a href="/monitor-judicial" className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800 hover:bg-blue-100">Monitor judicial · Revisa tus notificaciones PJUD <span aria-hidden="true">→</span></a></div>
       {/* Hero */}
       <section className="relative bg-white py-20 sm:py-28 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -49,7 +51,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
                 className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl text-lg font-medium transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-1 flex flex-col items-center gap-2"
               >
                 <Users className="w-6 h-6" />
-                <span>Soy persona o cliente</span>
+                <span>Analiza tu caso gratis</span>
               </button>
               <button
                 onClick={() => window.location.href = '/abogados'}
@@ -151,7 +153,7 @@ export const HomePage: React.FC<HomePageProps> = () => {
                 onClick={() => window.location.href = '/personas'}
                 className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-medium transition-colors"
               >
-                Analizar mi situación
+                Analizar mi caso gratis
               </button>
             </div>
 
