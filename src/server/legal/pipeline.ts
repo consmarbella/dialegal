@@ -93,7 +93,7 @@ export async function ejecutarPipelineJuridico(
 
   // Recuperar fragmentos para cada consulta y fusionar
   const fragmentosMap = new Map<string, FragmentoRecuperado>();
-  for (const consulta of todasLasConsultas.slice(0, 5)) { // limitar a 5 consultas para no saturar
+  for (const consulta of (process.env.DATABASE_URL || process.env.POSTGRES_URL ? todasLasConsultas.slice(0, 5) : [])) { // limitar a 5 consultas para no saturar
     try {
       const fragmentos = await recuperarHibrido({
         consulta,
@@ -129,7 +129,7 @@ export async function ejecutarPipelineJuridico(
     fragmentoOriginal: h.fragmentoOriginal,
   }));
 
-  for (const p of caso.pretensiones.slice(0, 5)) {
+  for (const p of (fragmentosRecuperados.length ? caso.pretensiones.slice(0, 5) : [])) {
     try {
       const s = await subsunccionJuridica(
         hechosParaSubsumir,
@@ -212,7 +212,7 @@ async function generarInformeJuridico(
 
   const systemPrompt = audiencia === "abogado"
     ? `Eres un abogado litigante senior en Chile. Genera un informe jurídico fundamentado ÚNICAMENTE con las fuentes oficiales proporcionadas. No inventes artículos, sentencias ni plazos. Si una afirmación no puede fundamentarse, indícala con incertidumbre.`
-    : `Eres un orientador legal chileno. Explica de forma clara y sencilla qué está ocurriendo, qué significa jurídicamente, qué información falta y qué pasos seguir. No uses jerga innecesaria. No inventes artículos ni plazos.`
+    : `Eres un orientador legal chileno. Explica de forma clara y sencilla qué está ocurriendo, qué significa jurídicamente, qué información falta y qué pasos seguir. No uses jerga innecesaria. No inventes artículos ni plazos. Si no hay fuentes oficiales, entrega únicamente orientación preliminar y declara expresamente que no se verificó la legislación.`
 
   const mensajes: Array<{ role: "system" | "user"; content: string }> = [
     { role: "system", content: systemPrompt },
