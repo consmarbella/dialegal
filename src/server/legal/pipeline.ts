@@ -157,13 +157,14 @@ export async function ejecutarPipelineJuridico(
 
   // ── 6. Determinar nivel de incertidumbre ──
   const citasNoValidadas = citasValidadas.filter((c) => !c.esFiel || !c.esAplicable).length;
-  const nivelIncertidumbre = citasNoValidadas === 0
-    ? "bajo"
-    : citasNoValidadas <= 2
-      ? "medio"
-      : citasNoValidadas <= 5
-        ? "alto"
-        : "critico";
+  const nivelIncertidumbre: PipelineSalida["nivelIncertidumbre"] =
+    !informe || fragmentosRecuperados.length === 0 || citasValidadas.length === 0
+      ? "critico"
+      : citasNoValidadas === citasValidadas.length
+        ? "critico"
+        : citasNoValidadas > 0 || subsunciones.length < Math.min(caso.pretensiones.length, 5)
+          ? "alto"
+          : "medio";
 
   const fuentesOficiales = fragmentosRecuperados
     .filter((f) => f.urlOficial)
